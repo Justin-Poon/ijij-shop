@@ -4,80 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Shop admin</title>
+<title>Shop analytics</title>
 <link rel="icon" href="/brand/profile.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&display=swap" rel="stylesheet">
 <style>
-  :root { --maroon:#6b1234; --blush:#fae2e0; --ink:#111; --body:#2a2426; --muted:#7a6d70; --rule:#ece4e5; --bg:#fff; --card:#fff; }
+  /* Shopify-admin style: grey canvas, white cards, small grey labels, big numbers (29 Nov). */
+  :root { --maroon:#6b1234; --s1:#8e2a4f; --s2:#3f7fbf; --ink:#1a1a1a; --body:#303030; --muted:#616161; --soft:#8a8a8a; --rule:#e3e3e3;
+          --canvas:#f1f1f1; --card:#fff; --good:#047b5d; --bad:#c70a24; --goal:#303030; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--body); font: 15px/1.5 Inter, system-ui, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  header img { width: 40px; height: 40px; }
-  h1 { font-size: 1.35rem; margin: 0; color: var(--ink); }
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
-  .controls button { border: 1px solid var(--rule); background: #fff; border-radius: 999px; padding: 7px 14px; font: 600 .9rem Inter; cursor: pointer; color: var(--body); }
-  .controls button.on { background: var(--maroon); border-color: var(--maroon); color: #fff; }
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px; }
-  @media (min-width: 720px) { .tiles { grid-template-columns: repeat(5, 1fr); } #bio-tiles { grid-template-columns: repeat(4, 1fr); } }
-  .tile { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; }
-  .tile .k { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-  .tile .v { font-size: 1.5rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; }
-  table { border-collapse: collapse; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  body { margin: 0; background: var(--canvas); color: var(--body); font: 14px/1.45 Inter, system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 56px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  header img { width: 32px; height: 32px; }
+  h1 { font-size: 1.25rem; margin: 0; color: var(--ink); font-weight: 700; }
+  .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; position: sticky; top: 0; z-index: 5; background: var(--canvas); padding: 8px 0; }
+  .controls { display: inline-flex; gap: 0; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+  .controls button { border: 0; background: none; border-radius: 7px; padding: 6px 12px; font: 600 .85rem Inter; cursor: pointer; color: var(--muted); }
+  .controls button.on { background: #ebebeb; color: var(--ink); }
+  .jump { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .jump a { flex: none; }
+  .jump a { color: var(--body); font-weight: 600; text-decoration: none; font-size: .85rem; background: #fff; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; }
+  .card { background: var(--card); border-radius: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.05); padding: 16px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 2px; font-size: .9rem; color: var(--ink); font-weight: 650; }
+  .card .hint { color: var(--muted); font-size: .82rem; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .err { color: var(--bad); }
+  h2.sec { font-size: 1.05rem; color: var(--ink); margin: 26px 0 10px; scroll-margin-top: 64px; font-weight: 700; }
+  /* Goal card */
+  .goal { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .goal { grid-template-columns: 1.1fr 1fr 1fr; } }
+  .goal .big { font-size: 1.9rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .goal .of { color: var(--muted); font-size: .9rem; }
+  .prog { height: 8px; background: #ebebeb; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .prog span { display: block; height: 100%; background: var(--s1); border-radius: 99px; }
+  .prog.done span { background: var(--good); }
+  .pill { display: inline-block; font-size: .75rem; font-weight: 600; border-radius: 6px; padding: 1px 7px; background: #ebebeb; color: var(--body); }
+  .pill.good { background: #cdfee1; color: #0c5132; } .pill.bad { background: #fee8eb; color: #8e0b21; }
+  /* KPI cards */
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (min-width: 900px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+  .kpi { margin: 0; padding: 14px 14px 10px; }
+  .kpi .k { font-size: .8rem; color: var(--muted); font-weight: 600; border-bottom: 1px dashed #c9c9c9; display: inline-block; }
+  .kpi .v { font-size: 1.45rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .d { font-size: .78rem; color: var(--muted); }
+  .d.up { color: var(--good); } .d.down { color: var(--bad); }
+  .spark { display: block; width: 100%; height: 34px; margin-top: 6px; }
+  /* Line chart */
+  .lc { position: relative; }
+  .lc svg { display: block; width: 100%; height: 240px; overflow: visible; }
+  .lc .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: 6px 9px; font-size: .8rem; white-space: nowrap; transform: translate(-50%, -110%); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .legend i.sq { height: 10px; width: 10px; border-radius: 3px; }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--goal) 0 4px, transparent 4px 7px); }
+  /* Funnel */
+  .fun { display: grid; gap: 10px; }
+  .fun .row { display: grid; grid-template-columns: 130px 1fr 90px; gap: 10px; align-items: center; font-size: .85rem; }
+  .fun .bar2 { height: 26px; background: #f1f1f1; border-radius: 6px; overflow: hidden; }
+  .fun .bar2 span { display: block; height: 100%; background: var(--s1); border-radius: 6px 4px 4px 6px; }
+  .fun .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  /* Tables */
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #ebebeb; white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
+  th { font-size: .78rem; color: var(--muted); font-weight: 600; background: #f7f7f7; }
+  thead th:first-child { border-top-left-radius: 8px; } thead th:last-child { border-top-right-radius: 8px; }
+  tr.total td { font-weight: 700; border-bottom: 0; }
   .grid-2 table { min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid-2 > .card { margin: 0; }
   table.posts th:nth-child(2), table.posts td:nth-child(2) { text-align: left; }
   table.posts .mob { display: none; }
   @media (max-width: 600px) {
     table.posts { min-width: 0; }
     table.posts th:first-child, table.posts td:first-child { display: none; }
-    table.posts td:nth-child(2) { min-width: 150px !important; padding-left: 12px; }
+    table.posts td:nth-child(2) { min-width: 150px !important; padding-left: 10px; }
     table.posts .mob { display: inline; }
     table.posts th { white-space: normal; }
   }
-  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: #fcf8f8; }
-  tr.total td { font-weight: 700; border-bottom: 0; }
-  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--maroon); vertical-align: middle; margin-left: 8px; }
-  .chart { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin: 8px 0 4px; }
-  .chart div { flex: 1; background: var(--blush); border-top: 2px solid var(--maroon); min-height: 2px; }
-  .muted { color: var(--muted); font-size: .9rem; }
-  form.login { max-width: 360px; margin-top: 40px; display: grid; gap: 10px; }
-  form.login input { padding: 12px; border: 1px solid var(--rule); border-radius: 8px; font: 15px Inter; }
-  form.login button { padding: 12px; border: 0; border-radius: 8px; background: var(--maroon); color: #fff; font: 600 15px Inter; cursor: pointer; }
-  .err { color: #b3261e; }
-  h2.sec { font-size: 1.15rem; color: var(--ink); margin: 34px 0 6px; padding-top: 14px; border-top: 1px solid var(--rule); scroll-margin-top: 12px; }
-  h2.sec:first-of-type { margin-top: 8px; border-top: 0; padding-top: 0; }
-  h3.sub { font-size: .95rem; margin: 14px 0 6px; color: var(--ink); }
-  .jump { display: flex; gap: 14px; flex-wrap: wrap; margin: -6px 0 14px; font-size: .9rem; }
-  .jump a { color: var(--maroon); font-weight: 600; text-decoration: none; }
-  .tile .d { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-  .tile .d.up { color: #1d7a3a; } .tile .d.down { color: #b3261e; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--s1); vertical-align: middle; margin-left: 8px; }
+  /* Bio bars */
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 8px 0 4px; }
+  .chart div { flex: 1; background: var(--s1); border-radius: 4px 4px 0 0; min-height: 2px; }
   .chartbox { position: relative; padding-left: 34px; }
   .chartbox .ymax { position: absolute; left: 0; top: 4px; font-size: .75rem; color: var(--muted); }
-  .chartbox .chart { margin-top: 4px; }
   .xaxis { display: flex; justify-content: space-between; padding-left: 34px; font-size: .75rem; color: var(--muted); }
-  .fld { padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; font: 14px Inter; }
-  input.views { width: 84px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; font: 14px Inter; text-align: right; }
-  .rv { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; margin: 0 0 10px; }
-  .rv .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
-  .rv .meta b { color: var(--ink); font-size: .95rem; }
-  .rv .st { color: var(--maroon); letter-spacing: 1px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (min-width: 720px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+  .tile { background: var(--card); border-radius: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.05); padding: 14px; }
+  .tile .k { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .tile .v { font-size: 1.45rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fld { padding: 7px 10px; border: 1px solid #cfcfcf; border-radius: 8px; font: 14px Inter; background: #fff; }
+  input.views { width: 84px; padding: 4px 6px; border: 1px solid #cfcfcf; border-radius: 6px; font: 14px Inter; text-align: right; }
+  .btn { border: 1px solid #cfcfcf; background: #fff; border-radius: 8px; padding: 6px 12px; font: 600 .85rem Inter; cursor: pointer; color: var(--ink); box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+  .btn.primary { background: #303030; border-color: #303030; color: #fff; }
+  form.login { max-width: 360px; margin: 40px auto 0; display: grid; gap: 10px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.05); }
+  form.login input { padding: 10px 12px; border: 1px solid #cfcfcf; border-radius: 8px; font: 15px Inter; }
+  form.login button { padding: 11px; border: 0; border-radius: 8px; background: #303030; color: #fff; font: 600 15px Inter; cursor: pointer; }
+  .tabs { display: inline-flex; gap: 4px; margin-bottom: 10px; }
+  .tabs button { border: 1px solid #cfcfcf; background: #fff; border-radius: 8px; padding: 5px 11px; font: 600 .82rem Inter; cursor: pointer; color: var(--muted); }
+  .tabs button.on { background: #303030; color: #fff; border-color: #303030; }
+  .rv { border: 1px solid #ebebeb; border-radius: 10px; padding: 12px; margin: 0 0 10px; }
+  .rv .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+  .rv .meta b { color: var(--ink); font-size: .92rem; }
+  .rv .st { color: #b98900; letter-spacing: 1px; }
   .rv p { margin: 0 0 10px; white-space: pre-wrap; }
-  .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: .75rem; font-weight: 600; background: var(--blush); color: var(--maroon); }
-  .tag.warn { background: #fdecea; color: #b3261e; }
+  .tag { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: .74rem; font-weight: 600; background: #ebebeb; color: var(--body); }
+  .tag.warn { background: #fee8eb; color: #8e0b21; }
   .rv .act { display: flex; gap: 8px; }
-  .rv .act button { border: 1px solid var(--rule); background: #fff; border-radius: 999px; padding: 6px 14px; font: 600 .85rem Inter; cursor: pointer; color: var(--body); }
-  .rv .act button.yes { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  .rv .act button { border: 1px solid #cfcfcf; background: #fff; border-radius: 8px; padding: 5px 12px; font: 600 .82rem Inter; cursor: pointer; color: var(--ink); }
+  .rv .act button.yes { background: #303030; border-color: #303030; color: #fff; }
+  code { background: #f1f1f1; padding: 1px 5px; border-radius: 5px; font-size: .85em; }
 </style>
 </head>
 <body>
 <main>
-  <header><img src="/brand/profile.svg" alt=""><h1>Shop stats</h1></header>
+  <header><img src="/brand/profile.svg" alt=""><h1>Analytics</h1></header>
 
   <form class="login" id="login" hidden>
     <label for="pw">Admin password</label>
@@ -87,66 +133,96 @@
   </form>
 
   <section id="stats" hidden>
-    <div class="controls" id="ranges">
-      <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button>
+    <div class="topbar">
+      <div class="controls" id="ranges">
+        <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button>
+      </div>
+      <nav class="jump"><a href="#overview">Overview</a><a href="#bio">Bio link</a><a href="#shop">Shop</a><a href="#waitlist">Waitlist</a><a href="#reviews">Reviews</a></nav>
     </div>
-    <nav class="jump"><a href="#bio">Bio link</a><a href="#shop">Shop</a><a href="#waitlist">Waitlist</a><a href="#reviews">Reviews</a></nav>
+
+    <h2 id="overview" class="sec" style="margin-top:4px">Overview</h2>
+    <div class="card"><div class="goal" id="goal"></div></div>
+    <div class="kpis" id="tiles"></div>
+    <div class="card">
+      <h3>Total sales over time</h3>
+      <p class="hint" id="sales-hint"></p>
+      <div class="lc" id="sales-chart"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Sales per day</span><span><i class="dash"></i>Goal: $80 a day (2 guides)</span></div>
+    </div>
+
     <h2 id="bio" class="sec">Bio link <span class="muted" style="font-weight:400">itsjustinjapan.com</span></h2>
-    <p class="muted" style="margin-top:0">Visits to your bio page and taps on each link. Unique visitors are counted once a day (no cookies). <span id="bio-since"></span></p>
+    <p class="muted" style="margin:-6px 0 10px">Visits to your bio page and taps on each link. Unique visitors are counted once a day (no cookies). <span id="bio-since"></span></p>
     <div class="tiles" id="bio-tiles"></div>
-    <h3 class="sub">Visitors per day <span class="muted" style="font-weight:400">(dark = tapped through to Etsy · ▲ = a post went out, hover for which)</span></h3>
-    <div class="chartbox"><span class="ymax" id="bio-ymax"></span><div class="chart bio-chart" id="bio-chart"></div></div>
-    <div class="xaxis"><span id="bio-x0"></span><span id="bio-x1"></span></div>
-    <h3 class="sub" style="margin-top:22px">Traffic from each post</h3>
-    <p class="muted" style="margin:0 0 8px">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see Etsy taps per 1,000 views.</p>
-    <div class="wrap"><table class="posts">
-      <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped Etsy</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Etsy / 1k views</th><th></th></tr></thead>
-      <tbody id="bio-posts"></tbody>
-    </table></div>
-    <p class="muted" style="margin-top:6px">Bio visitors and Etsy taps count the day it went out plus the next 2 days. <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
-    <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Add a post by hand (e.g. a TikTok-only post)</summary>
-    <form id="bio-add" class="controls" style="flex-wrap:wrap;gap:6px;margin-top:8px">
-      <input type="date" id="bio-day" required class="fld">
-      <input id="bio-title" placeholder="Post (e.g. Free things in every area of Tokyo)" required class="fld" style="flex:1;min-width:200px">
-      <select id="bio-plat" class="fld"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>
-      <input id="bio-views" type="number" min="0" placeholder="Views (optional)" class="fld" style="width:150px">
-      <button type="submit">Add post</button>
-    </form></details>
-    <div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px">
-      <div><h3 style="font-size:.95rem;margin:0 0 6px">Taps per link</h3><div class="wrap"><table><thead><tr><th>Link</th><th>People</th><th>Taps</th></tr></thead><tbody id="bio-links"></tbody></table></div></div>
-      <div><h3 style="font-size:.95rem;margin:0 0 6px">Where visitors came from</h3><div class="wrap"><table><thead><tr><th>Source</th><th>Visitors</th></tr></thead><tbody id="bio-src"></tbody></table></div></div>
-      <div><h3 style="font-size:.95rem;margin:0 0 6px">Story / campaign links</h3><div class="wrap"><table><thead><tr><th>Campaign</th><th>Visitors</th><th>Tapped Etsy</th></tr></thead><tbody id="bio-camp"></tbody></table></div>
+    <div class="card">
+      <h3>Visitors per day</h3>
+      <p class="hint">▲ = a post went out (hover a bar for details)</p>
+      <div class="chartbox"><span class="ymax" id="bio-ymax"></span><div class="chart bio-chart" id="bio-chart"></div></div>
+      <div class="xaxis"><span id="bio-x0"></span><span id="bio-x1"></span></div>
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Bio visitors</span><span><i class="sq" style="background:var(--s2)"></i>Tapped Etsy</span></div>
+    </div>
+    <div class="card">
+      <h3>Traffic from each post</h3>
+      <p class="hint">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see Etsy taps per 1,000 views.</p>
+      <div class="wrap"><table class="posts">
+        <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped Etsy</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Etsy / 1k views</th><th></th></tr></thead>
+        <tbody id="bio-posts"></tbody>
+      </table></div>
+      <p class="muted" style="margin-top:8px">Bio visitors and Etsy taps count the day it went out plus the next 2 days. <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
+      <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Add a post by hand (e.g. a TikTok-only post)</summary>
+      <form id="bio-add" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <input type="date" id="bio-day" required class="fld">
+        <input id="bio-title" placeholder="Post (e.g. Free things in every area of Tokyo)" required class="fld" style="flex:1;min-width:200px">
+        <select id="bio-plat" class="fld"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>
+        <input id="bio-views" type="number" min="0" placeholder="Views (optional)" class="fld" style="width:150px">
+        <button type="submit" class="btn primary">Add post</button>
+      </form></details>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Taps per link</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Link</th><th>People</th><th>Taps</th></tr></thead><tbody id="bio-links"></tbody></table></div></div>
+      <div class="card"><h3>Where visitors came from</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Source</th><th>Visitors</th></tr></thead><tbody id="bio-src"></tbody></table></div></div>
+      <div class="card"><h3>Story / campaign links</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Campaign</th><th>Visitors</th><th>Tapped Etsy</th></tr></thead><tbody id="bio-camp"></tbody></table></div>
         <p class="muted">Use <code>itsjustinjapan.com/?c=pokemon</code> on a story link sticker to track one post exactly.</p></div>
-      <div><h3 style="font-size:.95rem;margin:0 0 6px">Countries</h3><div class="wrap"><table><thead><tr><th>Country</th><th>Visitors</th></tr></thead><tbody id="bio-cc"></tbody></table></div></div>
+      <div class="card"><h3>Countries</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Country</th><th>Visitors</th></tr></thead><tbody id="bio-cc"></tbody></table></div></div>
     </div>
+
     <h2 id="shop" class="sec">Shop <span class="muted" style="font-weight:400">shop.itsjustinjapan.com</span></h2>
-    <div class="tiles" id="tiles"></div>
-    <h3 class="sub">By source</h3>
-    <div class="wrap"><table>
-      <thead><tr><th>Source</th><th>Visitors</th><th>Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th><th>Took 21-day</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-    <h3 class="sub" style="margin-top:22px">A/B test: listing images</h3>
-    <div class="wrap"><table>
-      <thead><tr><th>Version</th><th>Visitors</th><th>Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th></tr></thead>
-      <tbody id="ab-rows"></tbody>
-    </table></div>
-    <p class="muted" style="margin-top:6px">Half of shop visitors see A (the cover only), half see B (the swipeable listing images). Preview either with <code>?v=a</code> or <code>?v=b</code>. Wait for roughly 30+ orders before picking a winner; small differences early on are mostly chance.</p>
-    <h3 class="sub" style="margin-top:22px">Visitors per day</h3>
-    <div class="chart" id="chart"></div>
-    <p class="muted" id="chart-range"></p>
-    <p class="muted">Conversion = orders ÷ unique visitors from that source. Refunded orders are excluded. Add <code>?src=tiktok</code> or <code>?src=ig</code> to your bio links for the cleanest split; visits from the TikTok and Instagram apps are recognised automatically too.</p>
-    <h2 id="waitlist" class="sec">Waitlist</h2>
-    <p class="muted" style="margin-top:0">People sign up at <a href="/waitlist">/waitlist</a> (add <code>?src=ig</code> etc. to see where they came from).</p>
-    <p id="wl-sum" class="muted"></p>
-    <p><button id="wl-csv" style="border:1px solid var(--field-line);background:#fff;border-radius:999px;padding:6px 14px;font:600 .9rem Inter;cursor:pointer">Download CSV (for Resend)</button></p>
-    <h2 id="reviews" class="sec">Reviews</h2>
-    <p class="muted" style="margin-top:0">Customers leave these at <a href="/review">/review</a>. Nothing shows on the shop until you approve it, and only if they ticked "OK to show".</p>
-    <div class="controls" id="rv-tabs">
-      <button data-s="pending" class="on">Waiting</button><button data-s="approved">On the shop</button><button data-s="hidden">Hidden</button>
+    <div class="grid-2">
+      <div class="card"><h3>Conversion funnel</h3><p class="hint">Unique visitors in this period</p><div class="fun" id="funnel"></div></div>
+      <div class="card"><h3>Sessions per day</h3><p class="hint" id="chart-range"></p><div class="chart" id="chart"></div></div>
     </div>
-    <div id="rv-list"></div>
-    <p><button id="logout" style="border:0;background:none;color:var(--maroon);font:600 .9rem Inter;cursor:pointer;padding:0">Log out</button></p>
+    <div class="card" style="margin-top:14px">
+      <h3>Sales by source</h3>
+      <p class="hint">Conversion = orders ÷ unique visitors from that source. Refunded orders are excluded. Add <code>?src=tiktok</code> or <code>?src=ig</code> to your bio links for the cleanest split.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Source</th><th>Visitors</th><th>Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th><th>Took 21-day</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>A/B test: listing images</h3>
+      <p class="hint">Half of shop visitors see A (the cover only), half see B (the swipeable listing images). Preview with <code>?v=a</code> or <code>?v=b</code>. Wait for roughly 30+ orders before picking a winner.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Version</th><th>Visitors</th><th>Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th></tr></thead>
+        <tbody id="ab-rows"></tbody>
+      </table></div>
+    </div>
+
+    <h2 id="waitlist" class="sec">Waitlist</h2>
+    <div class="card">
+      <p class="muted" style="margin-top:0">People sign up at <a href="/waitlist">/waitlist</a> (add <code>?src=ig</code> etc. to see where they came from).</p>
+      <p id="wl-sum" class="muted"></p>
+      <p style="margin-bottom:0"><button id="wl-csv" class="btn">Download CSV (for Resend)</button></p>
+    </div>
+
+    <h2 id="reviews" class="sec">Reviews</h2>
+    <div class="card">
+      <p class="muted" style="margin-top:0">Customers leave these at <a href="/review">/review</a>. Nothing shows on the shop until you approve it, and only if they ticked "OK to show".</p>
+      <div class="tabs" id="rv-tabs">
+        <button data-s="pending" class="on">Waiting</button><button data-s="approved">On the shop</button><button data-s="hidden">Hidden</button>
+      </div>
+      <div id="rv-list"></div>
+    </div>
+    <p><button id="logout" class="btn">Log out</button></p>
   </section>
 </main>
 <script>
@@ -159,6 +235,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const label = (s) => ({ tiktok: "TikTok", instagram: "Instagram", direct: "Direct / unknown", unknown: "Before tracking", facebook: "Facebook", youtube: "YouTube", search: "Search", email: "Email" })[s] || s.replace(/^other:/, "");
   let days = 30;
+  const shortDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
   async function load() {
     const r = await fetch(`/api/admin/stats?days=${days}`, {});
@@ -166,9 +243,54 @@
     if (!r.ok) { $("rows").innerHTML = `<tr><td colspan="7" class="err">Couldn't load stats (${r.status}).</td></tr>`; return; }
     const d = await r.json();
     $("login").hidden = true; $("stats").hidden = false;
-    const t = d.total;
-    $("tiles").innerHTML = [["Visitors", t.visitors], ["Checkouts", t.checkouts], ["Orders", t.orders], ["Conversion", pct(t.conversion)], ["Revenue", money(t.revenue)]]
-      .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    const t = d.total, pv = d.previous || {};
+    const GOAL_ORDERS = 2, PRICE = 4000, GOAL_DAY = GOAL_ORDERS * PRICE; // 2 guides a day at $40
+    const nDays = d.daily.length || 1;
+    // Goal card: today, this period, days the goal was hit.
+    const td = d.daily.find((x) => x.day === d.today) || { orders: 0, revenue: 0 };
+    const hit = d.daily.filter((x) => x.revenue >= GOAL_DAY).length;
+    const periodGoal = GOAL_DAY * nDays, avg = t.revenue / nDays;
+    const bar = (v, of) => `<div class="prog ${v >= of ? "done" : ""}"><span style="width:${Math.min(100, Math.round((v / of) * 100))}%"></span></div>`;
+    $("goal").innerHTML = `
+      <div><h3>Today's goal: 2 guides ($80)</h3>
+        <div class="big">${td.orders} <span class="of">of ${GOAL_ORDERS} guides</span></div>
+        ${bar(td.revenue, GOAL_DAY)}
+        <div class="muted">${money(td.revenue)} of ${money(GOAL_DAY)} ${td.revenue >= GOAL_DAY ? `<span class="pill good">Goal hit</span>` : `· ${money(Math.max(0, GOAL_DAY - td.revenue))} to go`}</div></div>
+      <div><h3>${days === 1 ? "Today" : `Last ${days} days`} vs goal</h3>
+        <div class="big">${money(t.revenue)}</div>
+        ${bar(t.revenue, periodGoal)}
+        <div class="muted">${Math.round((t.revenue / periodGoal) * 100)}% of ${money(periodGoal)} (${GOAL_ORDERS * nDays} guides)</div></div>
+      <div><h3>Pace</h3>
+        <div class="big">${money(avg)} <span class="of">/ day</span></div>
+        <div class="muted" style="margin-top:8px">${(t.orders / nDays).toFixed(1)} guides a day on average · goal hit on <b>${hit}</b> of ${nDays} day${nDays > 1 ? "s" : ""}</div>
+        <div style="margin-top:6px">${avg >= GOAL_DAY ? `<span class="pill good">On track</span>` : `<span class="pill bad">${money(GOAL_DAY - avg)} a day short</span>`}</div></div>`;
+    // KPI cards with change vs the previous period and a sparkline.
+    const chg = (now, before) => {
+      if (!pv.hasData) return `<div class="d">no earlier data yet</div>`;
+      if (!before) return now ? `<div class="d up">new</div>` : `<div class="d">–</div>`;
+      const c = (now - before) / before;
+      return `<div class="d ${c >= 0 ? "up" : "down"}">${c >= 0 ? "↑" : "↓"} ${Math.abs(Math.round(c * 100))}% vs previous ${days === 1 ? "day" : days + " days"}</div>`;
+    };
+    const spark = (vals) => {
+      const w = 160, h = 34, m = Math.max(1, ...vals);
+      const pts = vals.map((v, i) => `${vals.length > 1 ? (i / (vals.length - 1)) * w : w / 2},${h - 3 - (v / m) * (h - 6)}`).join(" ");
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    };
+    const conv = t.visitors ? t.orders / t.visitors : null, pconv = pv.visitors ? pv.orders / pv.visitors : null;
+    const aov = t.orders ? t.revenue / t.orders : 0, paov = pv.orders ? pv.revenue / pv.orders : 0;
+    $("tiles").innerHTML = [
+      ["Total sales", money(t.revenue), chg(t.revenue, pv.revenue), d.daily.map((x) => x.revenue)],
+      ["Orders", t.orders, chg(t.orders, pv.orders), d.daily.map((x) => x.orders)],
+      ["Conversion rate", pct(conv), chg(conv || 0, pconv || 0), d.daily.map((x) => (x.visitors ? x.orders / x.visitors : 0))],
+      ["Sessions", t.visitors, chg(t.visitors, pv.visitors), d.daily.map((x) => x.visitors)],
+      ["Average order value", money(aov), chg(aov, paov), d.daily.map((x) => (x.orders ? x.revenue / x.orders : 0))],
+    ].map(([k, v, c, s]) => `<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div>${c}${spark(s)}</div>`).join("");
+    salesChart(d.daily, GOAL_DAY);
+    window.onresize = () => { clearTimeout(window._rz); window._rz = setTimeout(() => salesChart(d.daily, GOAL_DAY), 150); };
+    // Funnel
+    const fmax = Math.max(1, t.visitors);
+    $("funnel").innerHTML = [["Sessions", t.visitors, null], ["Reached checkout", t.checkouts, t.visitors ? t.checkouts / t.visitors : null], ["Bought a guide", t.orders, t.visitors ? t.orders / t.visitors : null]]
+      .map(([k, n, r]) => `<div class="row"><span>${k}</span><div class="bar2"><span style="width:${Math.max(n ? 2 : 0, Math.round((n / fmax) * 100))}%"></span></div><span class="n">${n}${r == null ? "" : ` <span class="muted">(${pct(r)})</span>`}</span></div>`).join("");
     const maxRate = Math.max(0.0001, ...d.sources.map((s) => s.conversion || 0));
     $("rows").innerHTML = d.sources.map((s) => `<tr>
         <td>${esc(label(s.source))}</td><td>${s.visitors}</td><td>${s.checkouts}</td><td>${s.orders}</td>
@@ -178,12 +300,45 @@
     const AB = { a: "A · cover only", b: "B · listing images" };
     $("ab-rows").innerHTML = (d.ab || []).map((r) => `<tr><td>${AB[r.variant]}</td><td>${r.visitors}</td><td>${r.checkouts}</td><td>${r.orders}</td><td>${pct(r.conversion)}</td><td>${money(r.revenue)}</td></tr>`).join("");
     const max = Math.max(1, ...d.daily.map((x) => x.visitors));
-    $("chart").innerHTML = d.daily.map((x) => `<div title="${x.day}: ${x.visitors}" style="height:${Math.round((x.visitors / max) * 100)}%"></div>`).join("");
-    $("chart-range").textContent = d.daily.length ? `${d.daily[0].day} to ${d.daily[d.daily.length - 1].day}` : "No visits yet.";
+    $("chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} sessions" style="height:${Math.round((x.visitors / max) * 100)}%"></div>`).join("");
+    $("chart-range").textContent = d.daily.length ? `${shortDay(d.daily[0].day)} to ${shortDay(d.daily[d.daily.length - 1].day)}` : "No visits yet.";
     loadReviews();
     loadWaitlist();
     loadBio();
     quickAdd();
+  }
+  // Line chart: sales per day with a dashed goal line, crosshair + tooltip on hover.
+  function salesChart(daily, goal) {
+    const box = $("sales-chart"); const W = Math.max(280, box.clientWidth || 1000), H = 240, L = 50, R = 10, T = 14, B = 26;
+    const top = Math.max(goal * 1.25, ...daily.map((x) => x.revenue));
+    const x = (i) => L + (daily.length > 1 ? (i / (daily.length - 1)) * (W - L - R) : (W - L - R) / 2);
+    const y = (v) => T + (1 - v / top) * (H - T - B);
+    const ticks = [0, top / 2, top].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ebebeb"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#616161">${money(v).replace(".00", "")}</text>`).join("");
+    const pts = daily.map((d, i) => `${x(i)},${y(d.revenue)}`).join(" ");
+    const lab = [0, Math.floor((daily.length - 1) / 2), daily.length - 1].filter((v, i, a) => a.indexOf(v) === i)
+      .map((i) => daily[i] ? `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === daily.length - 1 ? "end" : "middle"}" font-size="12" fill="#616161">${shortDay(daily[i].day)}</text>` : "").join("");
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales per day against an $80 a day goal">
+        ${ticks}
+        <line x1="${L}" x2="${W - R}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--goal)" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
+        <polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        ${daily.length === 1 ? `<circle cx="${x(0)}" cy="${y(daily[0].revenue)}" r="4" fill="var(--s1)"/>` : ""}
+        <line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#8a8a8a" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
+        <circle id="xd" r="4" fill="var(--s1)" stroke="#fff" stroke-width="2" visibility="hidden"/>
+        ${lab}
+      </svg><div class="tip" hidden></div>`;
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
+    const show = (clientX) => {
+      const r = svg.getBoundingClientRect(); const px = ((clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(daily.length - 1, Math.round(((px - L) / (W - L - R)) * (daily.length - 1))));
+      const d = daily[i]; if (!d) return;
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+      xd.setAttribute("cx", x(i)); xd.setAttribute("cy", y(d.revenue)); xd.setAttribute("visibility", "visible");
+      tip.hidden = false; tip.style.left = `${Math.min(r.width - 80, Math.max(80, (x(i) / W) * r.width))}px`; tip.style.top = `${(y(d.revenue) / H) * r.height}px`;
+      tip.innerHTML = `<b>${shortDay(d.day)}</b><br>${money(d.revenue)} · ${d.orders} guide${d.orders === 1 ? "" : "s"}${d.revenue >= goal ? " ✓ goal" : ""}`;
+    };
+    svg.onpointermove = (e) => show(e.clientX);
+    svg.onpointerleave = () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); xd.setAttribute("visibility", "hidden"); };
+    $("sales-hint").textContent = `${money(daily.reduce((n, d) => n + d.revenue, 0))} from ${daily.reduce((n, d) => n + d.orders, 0)} guides · shop orders only (Etsy and Gumroad sales aren't counted yet)`;
   }
   function showLogin(msg) { $("stats").hidden = true; $("login").hidden = false; $("login-err").textContent = msg || ""; $("pw").focus(); }
   $("login").addEventListener("submit", async (e) => {
@@ -207,7 +362,6 @@
     const ch = (now - before) / before;
     return `<div class="d ${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(ch * 100))}% vs previous ${days === 1 ? "day" : days + " days"}</div>`;
   };
-  const shortDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
   async function loadBio() {
     const r = await fetch(`/api/admin/bio?days=${days}`, {});
     if (!r.ok) { $("bio-tiles").innerHTML = `<p class="err">Couldn't load bio stats (${r.status}).</p>`; return; }
@@ -225,15 +379,15 @@
     const max = Math.max(1, ...d.daily.map((x) => x.visitors));
     $("bio-ymax").textContent = max;
     $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped Etsy${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
-        <span style="position:absolute;left:0;right:0;bottom:0;height:${x.visitors ? Math.round((x.etsy / x.visitors) * 100) : 0}%;background:var(--maroon)"></span>
-        ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--maroon)">▲</span>` : ""}</div>`).join("");
+        <span style="position:absolute;left:0;right:0;bottom:0;height:${x.visitors ? Math.round((x.etsy / x.visitors) * 100) : 0}%;background:var(--s2);border-radius:0"></span>
+        ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--ink)">▲</span>` : ""}</div>`).join("");
     $("bio-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : "No visits recorded yet.";
     $("bio-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
     $("bio-posts").innerHTML = d.posts.length ? d.posts.map((p) => `<tr><td>${shortDay(p.day)}</td>
         <td style="white-space:normal;min-width:180px">${esc(p.title)} <span class="muted"><span class="mob">${shortDay(p.day)} · </span>${p.platform === "tiktok" ? "TikTok" : "IG"}${p.days < 3 ? ` · ${p.days} day${p.days > 1 ? "s" : ""} so far` : ""}</span></td>
         <td>${p.extra == null ? "–" : `<b>+${p.extra}</b>`}</td><td>${p.etsy}</td><td>${p.visitors}</td><td>${p.baseline ?? "–"}</td>
         <td><input class="views" type="number" min="0" data-views="${p.id}" value="${p.views ?? ""}" placeholder="–"></td><td>${p.etsyPer1k ?? "–"}</td>
-        <td><button data-del="${p.id}" title="Remove" style="border:0;background:none;color:var(--maroon);cursor:pointer">✕</button></td></tr>`).join("")
+        <td><button data-del="${p.id}" title="Remove" style="border:0;background:none;color:var(--muted);cursor:pointer">✕</button></td></tr>`).join("")
       : `<tr><td colspan="9" class="muted">Mark a post as posted in IJIJ Studio (or add one by hand below) to see how much traffic it drove.</td></tr>`;
     $("bio-links").innerHTML = d.links.map((l) => `<tr><td>${esc(LINK_NAMES[l.target] || l.target)}</td><td>${l.people}</td><td>${l.clicks}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No taps yet.</td></tr>`;
     $("bio-src").innerHTML = d.sources.map((x) => `<tr><td>${esc(label(x.source))}</td><td>${x.visitors}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">–</td></tr>`;

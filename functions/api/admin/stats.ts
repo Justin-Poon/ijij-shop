@@ -41,12 +41,42 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     .bind(sinceIso)
     .all<{ source: string; orders: number; revenue: number; upgrades: number }>();
 
-  const daily = await env.DB.prepare(
+  const dailyVisits = await env.DB.prepare(
     `SELECT day, COUNT(DISTINCT CASE WHEN event='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors
        FROM events WHERE day >= ? GROUP BY day ORDER BY day`,
   )
     .bind(sinceDay)
     .all<{ day: string; visitors: number }>();
+  // Orders per Melbourne day (AEDT, +11h; close enough for a daily dashboard).
+  const dailyOrders = await env.DB.prepare(
+    `SELECT date(datetime(created_at, '+11 hours')) AS day, COUNT(*) AS orders, SUM(amount_total) AS revenue
+       FROM orders WHERE refunded_at IS NULL AND created_at >= ? GROUP BY day`,
+  )
+    .bind(sinceIso)
+    .all<{ day: string; orders: number; revenue: number }>();
+  // Every day in the range (zeros included) so the charts and the daily goal line up.
+  const today = melbourneDay(new Date());
+  const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
+  const daily: { day: string; visitors: number; orders: number; revenue: number }[] = [];
+  for (let d = sinceDay; d <= today; d = addDay(d, 1)) {
+    const v = dailyVisits.results.find((r) => r.day === d), o = dailyOrders.results.find((r) => r.day === d);
+    daily.push({ day: d, visitors: v?.visitors ?? 0, orders: o?.orders ?? 0, revenue: o?.revenue ?? 0 });
+  }
+
+  // The same-length period just before, for the ▲/▼ comparisons.
+  const prevSinceDay = addDay(sinceDay, -days), prevUntilDay = addDay(sinceDay, -1);
+  const prevSinceIso = new Date(`${prevSinceDay}T00:00:00+11:00`).toISOString();
+  const [pe] = (await env.DB.prepare(
+    `SELECT COUNT(DISTINCT CASE WHEN event='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
+            COUNT(DISTINCT CASE WHEN event='checkout' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS checkouts
+       FROM events WHERE day >= ? AND day <= ?`,
+  ).bind(prevSinceDay, prevUntilDay).all<{ visitors: number; checkouts: number }>()).results;
+  const [po] = (await env.DB.prepare(
+    `SELECT COUNT(*) AS orders, COALESCE(SUM(amount_total), 0) AS revenue FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ?`,
+  ).bind(prevSinceIso, sinceIso).all<{ orders: number; revenue: number }>()).results;
+  const [firstEv] = (await env.DB.prepare(`SELECT MIN(day) AS day FROM events`).all<{ day: string | null }>()).results;
+  const previous = { visitors: pe?.visitors ?? 0, checkouts: pe?.checkouts ?? 0, orders: po?.orders ?? 0, revenue: po?.revenue ?? 0,
+    hasData: !!firstEv?.day && firstEv.day <= prevUntilDay };
 
   // Listing-image A/B test: same funnel split by page version (a = cover only, b = image gallery).
   const abEv = await env.DB.prepare(
@@ -80,5 +110,5 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   );
   const rate = (r: Row) => ({ ...r, conversion: r.visitors ? r.orders / r.visitors : null, upgradeRate: r.orders ? r.upgrades / r.orders : null });
 
-  return json({ days, since: sinceDay, currency: "usd", sources: rows.map(rate), total: rate(total), daily: daily.results, ab });
+  return json({ days, since: sinceDay, today, currency: "usd", sources: rows.map(rate), total: rate(total), daily, previous, ab });
 };
