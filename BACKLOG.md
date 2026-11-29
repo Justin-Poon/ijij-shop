@@ -47,6 +47,16 @@ Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.c
 - [ ] The FAQ promises free updates by email ("I'll send you the newest guide"): use Resend in `/admin` when someone asks
 - [ ] Keep editing the same Canva planner design (don't make new copies), so existing buyers' links always open the latest version
 
+## Next guide ideas
+
+- [ ] **HIGH PRIORITY: "Travel Japan like a local" guide** (idea, 29 Nov). Why now: PwC's Gen Z research (via Morning Brew,
+  https://www.morningbrew.com/stories/pwc/gen-z-travel-and-hospitality): a Gen Z traveller said they want to experience places
+  *like a local rather than a tourist* and to *disconnect and be present*; PwC found **81% of Gen Z are prioritising offline,
+  in-person activities**. Fits Justin's edge (Japanese partner, 10+ trips) and the "not the obvious ones" posts that do well.
+  Ideas to cover: neighbourhoods locals actually hang out in, eating where locals eat (teishoku, standing bars, depachika,
+  shotengai), local etiquette and unwritten rules, sento and neighbourhood onsen, seasonal local events (matsuri), local
+  transport tricks, phone-free days, staying in residential areas, a few useful phrases. Reuse PRINCIPLES 4 (first-timer friendly).
+
 ## Later
 - [ ] **21-day planner upgrade.** The copy "21-Day" `DAHbhvqaGgs` already has the outfit, packing and accommodation pages removed. Still to do: apply the price/rating updates and swaps (`edit-spec.json` approach, same as the 14-day), rename it "NEW 2027 SHOP VERSION – 21-Day Japan Travel Planner", make a template link, then set Worker secret `PLANNER_21_URL`. That turns on the US$10 upgrade at checkout.
 - [ ] 14-day planner: bold "Reservation:" on the Gyukatsu Motomura card (p44), and add street addresses for Kamado Gohan Ikkoku and Giraffa
