@@ -32,15 +32,9 @@ Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.c
   - [ ] **REMINDER: update the TikTok and Instagram bio links** to `https://shop.itsjustinjapan.com/?src=tiktok` and `https://shop.itsjustinjapan.com/?src=ig`
 - [ ] **After the two-week break:** re-export the guide from the "fun" version (v2-fun, 14 Nov) with the new cover and smaller photos, then replace the PDF in R2. Needs `git push origin --all` from the PC first.
 
-## Guide fixes for the next export (from the 21 Nov review)
-- [ ] Typo, page 14 (Staying connected): "Free wifi does exists" → "does exist"
-- [ ] Welcome (p4): "now that i've finished it" and "like i'd write" → capital I; "hard earned" → "hard-earned"
-- [ ] Spill-over pages that hold only a line or a lone tip: 7, 11, 47, 56, 66, 73, 81, 91, 94, 101. Tighten so each section ends on its own page
-- [x] Patched into the live PDF (21 Nov), but make the same changes in the guide builder so the next export keeps them: share page (p99) says "Send them to shop.itsjustinjapan.com"; Welcome (p4) and back cover use hello@itsjustinjapan.com; credits name zhgn_ for the cover
-- [ ] Back cover: consider the round profile logo instead of the arch badge, to match the cover
-- [ ] Daikanyama T-Site photo (Jonathan Lin, Wikimedia Commons): add its licence, e.g. "CC BY-SA 4.0", to the credit, as Creative Commons requires
-- [ ] Contents page numbers: re-check after the layout tightening
-- [ ] **Guide builder: remove the CSS `box-shadow` on polaroids** (and any other shadowed images). Chrome exports shadows as soft masks that Apple's viewers draw as grey boxes. Already stripped from the live PDF (21 Nov). Consider a hairline border instead, so white frames don't blend into the page
+## Guide fixes
+Tracked in one place now: `ijij-guide-builder/GUIDE_CHANGES.md` (and Justin's checklist page
+https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
 
 ## Before launch: also
 - [ ] Confirm the Worker secret `PLANNER_14_URL` is `https://canva.link/t5wsdgpu0rqkl9r` (the new 2027 shop version)
@@ -72,7 +66,7 @@ Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.c
   (the Chansey/Lapras parks from the Pokémon post), pacing a day with naps, jetlag with kids. Pairs with a "with kids" 14-day plan.
 - [ ] Off-the-beaten-path guide as a standalone product / post-purchase upsell (only places you've been)
 - [ ] Seasonal guides as free email lead magnets (e.g. cherry blossom 2027)
-- [ ] **Illustrations for the guide** (real illustrator, not AI: the FAQ sells first-hand, human picks)
+- [ ] **Illustrations for the guide: commission a real illustrator (decided 29 Nov)** after the AI style tests didn't land (see `ijij-guide-builder/art/`). The FAQ sells first-hand, human picks. Subject list ready in `art/symbols/README.md`.
   - Where they help most, where a photo or text can't explain it as well:
     - Intro to Japanese food: a spread of the main dishes (ramen styles, sushi, yakitori, okonomiyaki, tonkatsu, wagyu, desserts) so people know what to look for
     - Tuna guide: akami → chutoro → otoro on one fish, from lean to fattiest, with what each tastes like
