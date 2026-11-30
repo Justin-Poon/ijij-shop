@@ -1,5 +1,14 @@
 # Backlog
 
+## Priorities by revenue impact (Justin, 30 Nov)
+1. **Release the new guide**: push the guide from the PC → fixes and tax-free rewrite → export → Stripe live (waiting on
+   phone verification) → bio links → waitlist email with the discount.
+2. **Farm Facebook views with the current tool**: repost the studio's carousels to a Facebook page (photo posts / reels from
+   the slides), test what Facebook picks up, consider Facebook's content monetisation. Reuses posts already made, so it's cheap.
+3. **Test Claude-made animations** (motion graphics made from code, rendered to video) for Facebook views, and maybe the main
+   account if they're good. Start with one short test video.
+Everything below supports these three.
+
 ## Go-live (waiting on Stripe phone verification, back from overseas)
 Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.com (`we_1Ue7BQAg0KVyXnxVL1OMBtNn`, live). To flip:
 1. In `wrangler.toml`, set `STRIPE_PRICE_BUNDLE = price_1UfTzlAg0KVyXnxV0cWRA5fd` and `STRIPE_PRICE_UPGRADE = price_1UeOGmAg0KVyXnxVOLfnipdc` (US$40 and US$10; the old A$ live prices are no longer used)
