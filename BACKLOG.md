@@ -60,6 +60,13 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
   shotengai), local etiquette and unwritten rules, sento and neighbourhood onsen, seasonal local events (matsuri), local
   transport tricks, phone-free days, staying in residential areas, a few useful phrases. Reuse PRINCIPLES 4 (first-timer friendly).
 
+- [ ] **Guide for repeat visitors** (idea, 30 Nov): for people on their 2nd, 3rd, 4th+ trip who've done Tokyo, Kyoto and Osaka.
+  Different audience from the main guide (which is for first-timers, PRINCIPLES 4), so it doesn't compete with it, and a natural
+  upsell to past buyers (5,000+ already have the first-timer guide). Ideas: regions beyond the Golden Route (Tohoku, Shikoku,
+  Kyushu, Hokuriku/Kanazawa, Setouchi, Hokkaido), seasonal trips (snow, festivals, autumn), deeper Tokyo neighbourhoods,
+  onsen towns, ryokan worth the splurge, regional food, driving routes (Justin loves driving around Mt Fuji), skiing.
+  Overlaps with "Travel Japan like a local" (high priority) and the off-the-beaten-path idea below: could be one product, or a series.
+
 ## Later
 - [ ] **21-day planner upgrade.** The copy "21-Day" `DAHbhvqaGgs` already has the outfit, packing and accommodation pages removed. Still to do: apply the price/rating updates and swaps (`edit-spec.json` approach, same as the 14-day), rename it "NEW 2027 SHOP VERSION – 21-Day Japan Travel Planner", make a template link, then set Worker secret `PLANNER_21_URL`. That turns on the US$10 upgrade at checkout.
 - [ ] 14-day planner: bold "Reservation:" on the Gyukatsu Motomura card (p44), and add street addresses for Kamado Gohan Ikkoku and Giraffa
