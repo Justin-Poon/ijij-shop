@@ -66,7 +66,10 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
   (the Chansey/Lapras parks from the Pokémon post), pacing a day with naps, jetlag with kids. Pairs with a "with kids" 14-day plan.
 - [ ] Off-the-beaten-path guide as a standalone product / post-purchase upsell (only places you've been)
 - [ ] Seasonal guides as free email lead magnets (e.g. cherry blossom 2027)
-- [ ] **Illustrations for the guide: commission a real illustrator (decided 29 Nov)** after the AI style tests didn't land (see `ijij-guide-builder/art/`). The FAQ sells first-hand, human picks. Subject list ready in `art/symbols/README.md`.
+- [ ] **Illustrations for the guide.** Front-runner (30 Nov): AI art in a "cute hand-printed" style, made by attaching a style
+  reference photo to OpenAI's images/edits (`chatgpt-image-latest`). Method, prompt and script: `ijij-guide-builder/art/README.md`
+  and `tools/art_style_ref.py`. Next: test 4 subjects for consistency. Fallback: commission a real illustrator (the FAQ sells
+  first-hand, human picks). Subject list: `art/symbols/README.md`.
   - Where they help most, where a photo or text can't explain it as well:
     - Intro to Japanese food: a spread of the main dishes (ramen styles, sushi, yakitori, okonomiyaki, tonkatsu, wagyu, desserts) so people know what to look for
     - Tuna guide: akami → chutoro → otoro on one fish, from lean to fattiest, with what each tastes like
