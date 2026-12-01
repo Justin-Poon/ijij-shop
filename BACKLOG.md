@@ -73,7 +73,12 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
   "zig-zagging" mistakes the posts talk about, and is a strong selling point ("every day already mapped"). Check every route by hand
   before it ships: AI route research can get exits and opening hours wrong.
 
-## Later
+- [ ] **A second Japan page for animated reels, if they take off** (idea, 1 Dec). If the Claude animation tests (studio Reels tab,
+  Life OS loop "Claude animations") start pulling views, open a separate Japan page built around that style (@thejapanlogic-like
+  animated explainers) and sell guides there. It's the wrong vibe for @itsjustinjapan, so keep the two apart. Would likely need a
+  reskinned guide (cover, colours and illustrations to match the animation style; same content). Decide at a loop review, on numbers:
+  wait until several reels clearly beat the carousels on views and non-follower reach before setting anything up.
+
 - [ ] **21-day planner upgrade.** The copy "21-Day" `DAHbhvqaGgs` already has the outfit, packing and accommodation pages removed. Still to do: apply the price/rating updates and swaps (`edit-spec.json` approach, same as the 14-day), rename it "NEW 2027 SHOP VERSION – 21-Day Japan Travel Planner", make a template link, then set Worker secret `PLANNER_21_URL`. That turns on the US$10 upgrade at checkout.
 - [ ] 14-day planner: bold "Reservation:" on the Gyukatsu Motomura card (p44), and add street addresses for Kamado Gohan Ikkoku and Giraffa
 - [ ] `www.itsjustinjapan.com` points to a Namecheap parking page: add www as a custom domain on the `itsjustinjapan` Pages project
