@@ -67,6 +67,12 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
   onsen towns, ryokan worth the splurge, regional food, driving routes (Justin loves driving around Mt Fuji), skiing.
   Overlaps with "Travel Japan like a local" (high priority) and the off-the-beaten-path idea below: could be one product, or a series.
 
+- [ ] **Guide v2: exact routes with Google Maps for every day** (idea, 1 Dec). Use Grok to research the exact pathing for each day
+  (which station exit, the walking order between spots, train lines and transfers), then have it generate a Google Maps link per
+  day (a multi-stop directions URL, or a saved list/My Maps) so buyers tap once and follow the route. Fixes the "bad routing" and
+  "zig-zagging" mistakes the posts talk about, and is a strong selling point ("every day already mapped"). Check every route by hand
+  before it ships: AI route research can get exits and opening hours wrong.
+
 ## Later
 - [ ] **21-day planner upgrade.** The copy "21-Day" `DAHbhvqaGgs` already has the outfit, packing and accommodation pages removed. Still to do: apply the price/rating updates and swaps (`edit-spec.json` approach, same as the 14-day), rename it "NEW 2027 SHOP VERSION – 21-Day Japan Travel Planner", make a template link, then set Worker secret `PLANNER_21_URL`. That turns on the US$10 upgrade at checkout.
 - [ ] 14-day planner: bold "Reservation:" on the Gyukatsu Motomura card (p44), and add street addresses for Kamado Gohan Ikkoku and Giraffa
