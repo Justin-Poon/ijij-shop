@@ -12,6 +12,9 @@ interface Env {
 
 // Outbound links: label -> destination. Only these are redirected (no open redirect).
 export const LINKS: Record<string, string> = {
+  // Bio cards switched from Etsy to Gumroad (Justin, 3 Dec). The Etsy labels stay so old /go/etsy-* links still work.
+  "gumroad-14": "https://justinjapan.gumroad.com/l/editable-14-day",
+  "gumroad-21": "https://justinjapan.gumroad.com/l/editable-21-day",
   "etsy-14": "https://itsjustinjapan.etsy.com/listing/1614929414",
   "etsy-21": "https://itsjustinjapan.etsy.com/listing/1887588787",
   "gumroad-notion": "https://justinjapan.gumroad.com/l/notion-14-day-japan-guide/FIRST1000",

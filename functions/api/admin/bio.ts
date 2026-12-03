@@ -24,7 +24,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // The same-length period just before, for the ▲/▼ comparison on the tiles.
   const [prev] = await q<{ visitors: number; etsy: number }>(
     `SELECT COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND target LIKE 'etsy%' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
+            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
        FROM bio_events WHERE day >= ? AND day <= ?`, prevSince, prevUntil);
   const [first] = await q<{ day: string | null }>(`SELECT MIN(day) AS day FROM bio_events`);
   const firstDay = first?.day ?? today;
@@ -33,7 +33,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const dailyRows = await q<{ day: string; visitors: number; etsy: number; clickers: number }>(
     `SELECT day,
             COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND target LIKE 'etsy%' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy,
+            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy,
             COUNT(DISTINCT CASE WHEN kind='click' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS clickers
        FROM bio_events WHERE day >= ? GROUP BY day ORDER BY day`, since);
   // One bar per day from when tracking started (or the range start), zeros included, so gaps show as gaps.
@@ -45,7 +45,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const campaigns = await q<{ campaign: string; visitors: number; etsy: number }>(
     `SELECT campaign,
             COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND target LIKE 'etsy%' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
+            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
        FROM bio_events WHERE campaign IS NOT NULL AND day >= ? GROUP BY campaign ORDER BY visitors DESC`, since);
   const countries = await q<{ country: string; visitors: number }>(
     `SELECT COALESCE(country,'?') AS country, ${uniq} AS visitors FROM bio_events WHERE kind='view' AND day >= ? GROUP BY country ORDER BY visitors DESC LIMIT 8`, since);
@@ -57,7 +57,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const window = async (from: string, to: string) =>
     (await q<{ visitors: number; etsy: number }>(
       `SELECT COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-              COUNT(DISTINCT CASE WHEN kind='click' AND target LIKE 'etsy%' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
+              COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
          FROM bio_events WHERE day >= ? AND day <= ?`, from, to))[0];
   const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
   const postStats = [];

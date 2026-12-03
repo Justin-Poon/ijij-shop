@@ -158,16 +158,16 @@
       <p class="hint">▲ = a post went out (hover a bar for details)</p>
       <div class="chartbox"><span class="ymax" id="bio-ymax"></span><div class="chart bio-chart" id="bio-chart"></div></div>
       <div class="xaxis"><span id="bio-x0"></span><span id="bio-x1"></span></div>
-      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Bio visitors</span><span><i class="sq" style="background:var(--s2)"></i>Tapped Etsy</span></div>
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Bio visitors</span><span><i class="sq" style="background:var(--s2)"></i>Tapped a planner</span></div>
     </div>
     <div class="card">
       <h3>Traffic from each post</h3>
-      <p class="hint">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see Etsy taps per 1,000 views.</p>
+      <p class="hint">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see planner taps per 1,000 views.</p>
       <div class="wrap"><table class="posts">
-        <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped Etsy</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Etsy / 1k views</th><th></th></tr></thead>
+        <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped a planner</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Planner taps / 1k views</th><th></th></tr></thead>
         <tbody id="bio-posts"></tbody>
       </table></div>
-      <p class="muted" style="margin-top:8px">Bio visitors and Etsy taps count the day it went out plus the next 2 days. <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
+      <p class="muted" style="margin-top:8px">Bio visitors and planner taps count the day it went out plus the next 2 days. <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
       <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Add a post by hand (e.g. a TikTok-only post)</summary>
       <form id="bio-add" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
         <input type="date" id="bio-day" required class="fld">
@@ -180,7 +180,7 @@
     <div class="grid-2">
       <div class="card"><h3>Taps per link</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Link</th><th>People</th><th>Taps</th></tr></thead><tbody id="bio-links"></tbody></table></div></div>
       <div class="card"><h3>Where visitors came from</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Source</th><th>Visitors</th></tr></thead><tbody id="bio-src"></tbody></table></div></div>
-      <div class="card"><h3>Story / campaign links</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Campaign</th><th>Visitors</th><th>Tapped Etsy</th></tr></thead><tbody id="bio-camp"></tbody></table></div>
+      <div class="card"><h3>Story / campaign links</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Campaign</th><th>Visitors</th><th>Tapped a planner</th></tr></thead><tbody id="bio-camp"></tbody></table></div>
         <p class="muted">Use <code>itsjustinjapan.com/?c=pokemon</code> on a story link sticker to track one post exactly.</p></div>
       <div class="card"><h3>Countries</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Country</th><th>Visitors</th></tr></thead><tbody id="bio-cc"></tbody></table></div></div>
     </div>
@@ -355,7 +355,7 @@
     load();
   });
   // ---- Bio link analytics ----
-  const LINK_NAMES = { "etsy-14": "Etsy: 14-day itinerary", "etsy-21": "Etsy: 21-day itinerary", "gumroad-notion": "Gumroad: Notion guide", "gumroad-solo": "Gumroad: solo women kit", waitlist: "Waitlist banner", "waitlist-link": "itsjustinjapan.com/waitlist", newsletter: "Newsletter", instagram: "Instagram icon", tiktok: "TikTok icon" };
+  const LINK_NAMES = { "gumroad-14": "Gumroad: 14-day planner", "gumroad-21": "Gumroad: 21-day planner", "etsy-14": "Etsy: 14-day itinerary", "etsy-21": "Etsy: 21-day itinerary", "gumroad-notion": "Gumroad: Notion guide", "gumroad-solo": "Gumroad: solo women kit", waitlist: "Waitlist banner", "waitlist-link": "itsjustinjapan.com/waitlist", newsletter: "Newsletter", instagram: "Instagram icon", tiktok: "TikTok icon" };
   const delta = (now, before, has) => {
     if (!has) return `<div class="d">no earlier data yet</div>`;
     if (!before) return now ? `<div class="d up">new</div>` : `<div class="d">–</div>`;
@@ -370,15 +370,15 @@
     const wl = d.links.filter((l) => l.target.startsWith("waitlist")).reduce((n, l) => n + l.people, 0);
     $("bio-tiles").innerHTML = [
       ["Bio visitors", t.visitors, delta(t.visitors, pv.visitors, pv.hasData)],
-      ["Tapped Etsy", t.etsyClickers, delta(t.etsyClickers, pv.etsyClickers, pv.hasData)],
-      ["Etsy tap rate", pct(t.etsyRate), `<div class="d">of bio visitors</div>`],
+      ["Tapped a planner", t.etsyClickers, delta(t.etsyClickers, pv.etsyClickers, pv.hasData)],
+      ["Planner tap rate", pct(t.etsyRate), `<div class="d">of bio visitors</div>`],
       ["Tapped waitlist", wl, `<div class="d">people</div>`],
     ].map(([k, v, dd]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${dd}</div>`).join("");
     const postsOn = {};
     d.posts.forEach((p) => (postsOn[p.day] = [...(postsOn[p.day] || []), p.title]));
     const max = Math.max(1, ...d.daily.map((x) => x.visitors));
     $("bio-ymax").textContent = max;
-    $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped Etsy${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
+    $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped a planner${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
         <span style="position:absolute;left:0;right:0;bottom:0;height:${x.visitors ? Math.round((x.etsy / x.visitors) * 100) : 0}%;background:var(--s2);border-radius:0"></span>
         ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--ink)">▲</span>` : ""}</div>`).join("");
     $("bio-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : "No visits recorded yet.";
