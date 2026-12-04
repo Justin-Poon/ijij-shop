@@ -127,5 +127,6 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
 ## Current planners on Gumroad (26 Nov, from Justin)
 - 14-day: https://justinjapan.gumroad.com/l/editable-14-day
 - 21-day: https://justinjapan.gumroad.com/l/editable-21-day
-- **3 Dec: done.** Justin asked to switch the bio's 14-day and 21-day cards from Etsy to these Gumroad links (labels `gumroad-14` / `gumroad-21`; the dashboard's "Tapped a planner" counts both Etsy and Gumroad planner taps).
+- **4 Dec: switched back to Etsy** (Justin). The Gumroad labels stay in bio/worker.ts so it's a one-line swap in bio/index.html next time.
+- 3 Dec: Justin asked to switch the bio's 14-day and 21-day cards from Etsy to these Gumroad links (labels `gumroad-14` / `gumroad-21`; the dashboard's "Tapped a planner" counts both Etsy and Gumroad planner taps).
 
