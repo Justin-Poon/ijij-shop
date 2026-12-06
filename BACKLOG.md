@@ -3,13 +3,13 @@
 ## LAUNCH: Fri 18 Dec 2026 (Justin set it in Life OS, 6 Dec)
 Countdown (Life OS project "Launch the v2 guide"): Wed 9 Dec homeware brands post · Thu 10 Dec launch post 1 "I rewrote my
 Japan guide from scratch" (announce the date) · Sun 13 Dec post 2 sneak peek · Tue 15 Dec post 3 what's inside + who it's for ·
-Thu 17 Dec post 4 "Tomorrow" teaser · **Fri 18 Dec launch**: post + bio link to the shop + stories, waitlist email with the code.
+Thu 17 Dec post 4 "Tomorrow" teaser · **Fri 18 Dec launch**: post + bio link to the shop + stories. (No waitlist: dropped 6 Dec.)
 - 6 Dec: Stripe live (US$40, JAPLAN10 -> $36), test data cleared, reviewed v2 guide (92 pages) is the file buyers get
   (backups of earlier files in R2 under backups/). Still to do before the 18th: one real purchase + refund, Apple Pay check.
 
 ## Priorities by revenue impact (Justin, 30 Nov)
 1. **Release the new guide**: push the guide from the PC → fixes and tax-free rewrite → export → Stripe live (waiting on
-   phone verification) → bio links → waitlist email with the discount.
+   phone verification) → bio links → launch posts (waitlist dropped 6 Dec).
 2. **Farm Facebook views with the current tool**: repost the studio's carousels to a Facebook page (photo posts / reels from
    the slides), test what Facebook picks up, consider Facebook's content monetisation. Reuses posts already made, so it's cheap.
 3. **Test Claude-made animations** (motion graphics made from code, rendered to video) for Facebook views, and maybe the main
@@ -124,12 +124,11 @@ https://claude.ai/artifact/WLaLCcRK2G5VUK1YCvf4LR). Don't duplicate them here.
 - [ ] Customer accounts (if the web guide needs logins)
 - [ ] **New Notion guide** (details to come). The old CTA slide mentions "Notion and PDF versions", so decide whether Notion is a product, a bonus, or replaces the old version
 
-## Waitlist (added 23 Nov 2026)
-- [x] /waitlist sign-up (email, optional name and travel month, consent), admin count + CSV export, footer link
-- [ ] Put shop.itsjustinjapan.com/waitlist?src=ig (and ?src=tiktok) in the bio alongside the shop link
-- [ ] **Waitlist was promised a discount** (page, banner, confirmation): create a Stripe coupon and email the code on launch day
-- [ ] Resend: verify the sending domain (DNS records), create an Audience, import waitlist.csv before launch
-- [ ] Optional: send each new sign-up to Resend automatically (needs a RESEND_API_KEY secret) and a welcome email
+## Waitlist: dropped (Justin, 6 Dec)
+Not doing a waitlist. Only 2 sign-ups (both 23 Nov). The /waitlist page and code still exist but nothing links to them
+except the shop's "New guide coming soon. Join the waitlist" line (public/index.html) and the bio's /waitlist short link.
+- [ ] Launch day: replace the shop's "Join the waitlist" line, and point the bio's /waitlist short link at the shop
+- [ ] Later: remove the /waitlist page, API and admin tab if it stays unused
 
 ## Current planners on Gumroad (26 Nov, from Justin)
 - 14-day: https://justinjapan.gumroad.com/l/editable-14-day
