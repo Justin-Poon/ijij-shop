@@ -1,5 +1,12 @@
 # Backlog
 
+## LAUNCH: Fri 18 Dec 2026 (Justin set it in Life OS, 6 Dec)
+Countdown (Life OS project "Launch the v2 guide"): Wed 9 Dec homeware brands post · Thu 10 Dec launch post 1 "I rewrote my
+Japan guide from scratch" (announce the date) · Sun 13 Dec post 2 sneak peek · Tue 15 Dec post 3 what's inside + who it's for ·
+Thu 17 Dec post 4 "Tomorrow" teaser · **Fri 18 Dec launch**: post + bio link to the shop + stories, waitlist email with the code.
+- 6 Dec: Stripe live (US$40, JAPLAN10 -> $36), test data cleared, reviewed v2 guide (92 pages) is the file buyers get
+  (backups of earlier files in R2 under backups/). Still to do before the 18th: one real purchase + refund, Apple Pay check.
+
 ## Priorities by revenue impact (Justin, 30 Nov)
 1. **Release the new guide**: push the guide from the PC → fixes and tax-free rewrite → export → Stripe live (waiting on
    phone verification) → bio links → waitlist email with the discount.
