@@ -7,7 +7,8 @@ import { escapeHtml } from "./util.ts";
 export function deliveryEmail(env: Env, d: Delivery) {
   const first = d.order.name?.split(" ")[0];
   const hello = first ? `Hi ${first},` : "Hi,";
-  const days = env.DOWNLOAD_DAYS || "60";
+  const days = Number(env.DOWNLOAD_DAYS ?? "0");
+  const linkNote = days > 0 ? `The download link works for ${days} days, so save the PDF somewhere you'll find it in Japan.` : "Your download link doesn't expire, so you can come back for the PDF any time (and it always gives you the latest version of the guide).";
 
   const text = [
     hello,
@@ -17,7 +18,7 @@ export function deliveryEmail(env: Env, d: Delivery) {
     `Japan: the complete guide (PDF): ${d.downloadUrl}`,
     ...d.planners.map((p) => `${p.label}: ${p.url}`),
     "",
-    `The download link works for ${days} days, so save the PDF somewhere you'll find it in Japan.`,
+    linkNote,
     "The planner links open a copy of the Canva template in your own Canva account to edit.",
     "",
     "Any problems, just reply to this email.",
@@ -35,7 +36,7 @@ export function deliveryEmail(env: Env, d: Delivery) {
 <p style="font-size:16px;line-height:1.5">Thanks so much for buying the guide! Here's everything:</p>
 ${link(d.downloadUrl, "Download the guide (PDF)")}
 ${d.planners.map((p) => link(p.url, `Open the ${p.label.replace(" (Canva template)", "")}`)).join("\n")}
-<p style="font-size:14px;line-height:1.5;color:#6b5d60">The download link works for ${escapeHtml(days)} days, so save the PDF somewhere you'll find it in Japan. The planner links open a copy of the Canva template in your own Canva account to edit.</p>
+<p style="font-size:14px;line-height:1.5;color:#6b5d60">${escapeHtml(linkNote)} The planner links open a copy of the Canva template in your own Canva account to edit.</p>
 <p style="font-size:14px;line-height:1.5;color:#6b5d60">Any problems, just reply to this email.</p>
 <p style="font-size:16px">Justin<br><span style="color:#6b5d60">@itsjustinjapan</span></p>
 </div></body></html>`;

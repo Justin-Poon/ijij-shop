@@ -26,7 +26,7 @@ export const onRequestGet: PagesFunction<Env, "token"> = async ({ params, env })
 
   const help = "Reply to your order email and I'll send you a fresh link.";
   if (new Date(row.expires_at).getTime() < Date.now()) return page(410, "This link has expired", help);
-  if (row.downloads >= row.max_downloads) return page(410, "Download limit reached", help);
+  if (row.max_downloads > 0 && row.downloads >= row.max_downloads) return page(410, "Download limit reached", help);
 
   const obj = await env.FILES.get(row.file_key);
   if (!obj) {

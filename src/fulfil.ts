@@ -82,14 +82,16 @@ export function plannersFor(env: Env, has21: boolean) {
 
 export async function issueDownloadToken(env: Env, orderId: string): Promise<string> {
   const token = randomToken();
-  const days = Number(env.DOWNLOAD_DAYS || "60");
+  // DOWNLOAD_DAYS / DOWNLOAD_MAX of "0" mean the link never expires / has no download limit
+  // (Justin, 6 Dec: "the download link should work forever"). A refund still switches the link off.
+  const days = Number(env.DOWNLOAD_DAYS ?? "0");
   const now = new Date();
-  const expires = new Date(now.getTime() + days * 86400_000);
+  const expires = days > 0 ? new Date(now.getTime() + days * 86400_000) : new Date("9999-12-31T00:00:00.000Z");
   await env.DB.prepare(
     `INSERT INTO download_tokens (token, order_id, file_key, expires_at, max_downloads, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   )
-    .bind(token, orderId, env.GUIDE_KEY, expires.toISOString(), Number(env.DOWNLOAD_MAX || "15"), now.toISOString())
+    .bind(token, orderId, env.GUIDE_KEY, expires.toISOString(), Number(env.DOWNLOAD_MAX ?? "0"), now.toISOString())
     .run();
   return token;
 }
