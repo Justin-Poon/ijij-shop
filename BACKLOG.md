@@ -9,7 +9,7 @@
    account if they're good. Start with one short test video.
 Everything below supports these three.
 
-## Go-live (waiting on Stripe phone verification, back from overseas)
+## Go-live (6 Dec: live keys and prices are in; checkout is live)
 Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.com (`we_1Ue7BQAg0KVyXnxVL1OMBtNn`, live). To flip:
 1. In `wrangler.toml`, set `STRIPE_PRICE_BUNDLE = price_1UfTzlAg0KVyXnxV0cWRA5fd` and `STRIPE_PRICE_UPGRADE = price_1UeOGmAg0KVyXnxVOLfnipdc` (US$40 and US$10; the old A$ live prices are no longer used)
 2. Worker secrets: `STRIPE_PUBLISHABLE_KEY` = pk_live, `STRIPE_SECRET_KEY` = sk_live, `STRIPE_WEBHOOK_SECRET` = the live webhook's signing secret (Stripe → Developers → Webhooks)
@@ -35,7 +35,7 @@ Live Stripe is ready: products, JAPLAN10, and a webhook to shop.itsjustinjapan.c
 - [ ] **Go live** (domain: `shop.itsjustinjapan.com`; itsjustinjapan.com is already on this Cloudflare account)
   - [x] Attach `shop.itsjustinjapan.com` to the `ijij-shop` Worker; set `SITE_URL` to it (21 Nov)
   - [ ] Stripe live mode: products (US$40 bundle, US$10 upgrade), JAPLAN10 coupon + promo code, webhook → `https://shop.itsjustinjapan.com/api/stripe-webhook`
-  - [ ] Live keys as Worker secrets (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`); live price IDs in `wrangler.toml`
+  - [x] Live keys as Worker secrets (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`); live price IDs in `wrangler.toml` (6 Dec: /api/config shows pk_live, US$40; JAPLAN10 gives $36)
   - [ ] Stripe → Settings → Payment method domains: add `shop.itsjustinjapan.com` (Apple Pay / Google Pay)
   - [ ] One real purchase with your own card, then refund it
   - [ ] **REMINDER: update the TikTok and Instagram bio links** to `https://shop.itsjustinjapan.com/?src=tiktok` and `https://shop.itsjustinjapan.com/?src=ig`
