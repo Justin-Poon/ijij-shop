@@ -111,6 +111,15 @@ R=$(curl -sf -X POST "$SITE/api/admin/resend" -H "Authorization: Bearer $ADMIN" 
 NEW=$(field "$R" downloadUrl)
 [[ -n "$NEW" && "$NEW" != "$DL" ]] && curl -sf "$NEW" -o /dev/null && pass "resend gives a working new link" || fail "resend: $R"
 
+# 5b. A buyer can get a fresh link themselves with the email they bought with
+H=$(curl -sf "$SITE/download/refresh"); [[ "$H" == *"Send me a fresh link"* ]] && pass "fresh-link page loads" || fail "refresh page"
+count_tokens() { npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --command "SELECT COUNT(*) AS n FROM download_tokens" 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)[0]['results'][0]['n'])"; }
+N0=$(count_tokens)
+H=$(curl -sf -X POST "$SITE/download/refresh" --data-urlencode "email=nobody@example.com"); N1=$(count_tokens)
+[[ "$H" == *"Check your inbox"* && "$N1" == "$N0" ]] && pass "wrong email: same reply, no new link" || fail "refresh wrong email ($N0 -> $N1)"
+H=$(curl -sf -X POST "$SITE/download/refresh" --data-urlencode "email=Buyer1@Example.com"); N2=$(count_tokens)
+[[ "$H" == *"Check your inbox"* && "$N2" -gt "$N1" ]] && pass "right email (any case): fresh link issued" || fail "refresh right email ($N1 -> $N2)"
+
 # 6. Refund webhook kills the download links
 BODY="{\"id\":\"evt_3\",\"type\":\"charge.refunded\",\"data\":{\"object\":{\"payment_intent\":\"$PI\"}}}"
 curl -sf -X POST "$SITE/api/stripe-webhook" -H "Stripe-Signature: $(sign "$BODY")" --data-binary "$BODY" >/dev/null

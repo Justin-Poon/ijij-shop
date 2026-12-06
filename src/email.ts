@@ -8,7 +8,7 @@ export function deliveryEmail(env: Env, d: Delivery) {
   const first = d.order.name?.split(" ")[0];
   const hello = first ? `Hi ${first},` : "Hi,";
   const days = Number(env.DOWNLOAD_DAYS ?? "0");
-  const linkNote = days > 0 ? `The download link works for ${days} days, so save the PDF somewhere you'll find it in Japan.` : "Your download link doesn't expire, so you can come back for the PDF any time (and it always gives you the latest version of the guide).";
+  const linkNote = days > 0 ? `The download link works for ${days} days, so save the PDF somewhere you'll find it in Japan. If it expires, you can get a fresh one any time at ${env.SITE_URL}/download/refresh.` : "Your download link doesn't expire, so you can come back for the PDF any time (and it always gives you the latest version of the guide).";
 
   const text = [
     hello,
