@@ -2,7 +2,7 @@
 
 **Tasks live in Life OS** (since 6 Dec). This file keeps notes only; open items were moved there. See CLAUDE.md "Tasks live in Life OS".
 
-## Launch: Fri 18 Dec 2026
+## Launch: Wed 23 Dec 2026 (moved from Fri 18 Dec by Justin in Life OS)
 Countdown in Life OS (project "Launch the v2 guide"). No waitlist (dropped 6 Dec).
 - 6 Dec: Stripe live (US$40, JAPLAN10 -> $36), test data cleared, the reviewed v2 guide (92 pages) is the file buyers get
   (backups of earlier files in R2 under backups/).
