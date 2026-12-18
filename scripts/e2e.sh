@@ -147,6 +147,15 @@ TT=$(node -e 'const d=JSON.parse(process.argv[1]);const r=d.sources.find(s=>s.so
 [[ "$TT" == "1,1,1,3900,1" ]] && pass "stats: tiktok 1 visitor → 1 checkout → 1 order, 100%" || fail "stats tiktok: $TT / $S"
 IG=$(node -e 'const d=JSON.parse(process.argv[1]);const r=d.sources.find(s=>s.source==="instagram");console.log([r.visitors,r.orders].join(","))' "$S")
 [[ "$IG" == "1,0" ]] && pass "stats: instagram 1 visitor, 0 orders" || fail "stats ig: $IG"
+for RG in today yesterday 7d 30d month year all; do
+  S=$(curl -sf "$SITE/api/admin/stats?range=$RG" -H "Authorization: Bearer $ADMIN") || fail "stats range=$RG"
+  OK=$(node -e 'const d=JSON.parse(process.argv[1]);const n=(d.hourly||d.daily).length;console.log(n>0&&d.since<=d.until&&typeof d.total.visits==="number"&&(d.days===1)===!!d.hourly?"ok":"bad "+JSON.stringify({n,since:d.since,until:d.until,days:d.days}))' "$S")
+  [[ "$OK" == ok ]] || fail "stats range=$RG: $OK"
+done
+TD=$(node -e 'const d=JSON.parse(process.argv[1]);console.log([d.total.orders,d.total.views>=d.total.visits,d.hourly.reduce((n,h)=>n+h.orders,0)].join(","))' "$(curl -sf "$SITE/api/admin/stats?range=today" -H "Authorization: Bearer $ADMIN")")
+[[ "$TD" == 2,true,2 ]] && pass "stats ranges (today…all time), hourly series for one day" || fail "stats today: $TD"
+YD=$(node -e 'const d=JSON.parse(process.argv[1]);console.log(d.total.orders)' "$(curl -sf "$SITE/api/admin/stats?range=yesterday" -H "Authorization: Bearer $ADMIN")")
+[[ "$YD" == 0 ]] && pass "stats: yesterday excludes today's orders" || fail "stats yesterday: $YD"
 H=$(curl -sf "$SITE/admin"); [[ "$H" == *"Analytics"* ]] && pass "stats page loads" || fail "admin page"
 H=$(curl -sf "$SITE/policies"); [[ "$H" == *"Refunds"* && "$H" == *"Privacy"* ]] && pass "policies page loads" || fail "policies page"
 [[ "$(field "$C" upgrade.available)" == true ]] && pass "upgrade offered when the 21-day link is set" || fail "upgrade availability: $C"
