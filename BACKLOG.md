@@ -19,6 +19,11 @@ Countdown in Life OS (project "Launch the v2 guide"). No waitlist (dropped 6 Dec
 - Replies: hello@itsjustinjapan.com is a Namecheap Private Email mailbox.
 - Guide fixes are logged in `ijij-guide-builder/GUIDE_CHANGES.md`.
 
+## Admin page tidy-up (20 Dec)
+- Order: Overview (four numbers in a grid; tap one to see its chart) → Sales (funnel, by source, A/B) → Bio link → Reviews → Test order.
+- Waitlist section removed from the page (the API and /waitlist page still exist). "Tapped the guide" on the bio stats now counts the
+  new shop card (`shop`) as well as the old Etsy / Gumroad planner cards.
+
 ## How-tos
 - **Free test of the buyer flow (20 Dec):** shop admin → "Test the buyer flow" → enter an email → "Send me a test order".
   It makes a US$0 order (`test_…`, left out of the stats), sends the real order email and gives the thank-you page and download link.
