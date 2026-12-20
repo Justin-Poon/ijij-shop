@@ -229,6 +229,13 @@
       </table></div>
     </div>
 
+    <h2 id="test" class="sec">Test the buyer flow <span class="muted" style="font-weight:400">free, no Stripe charge</span></h2>
+    <div class="card">
+      <p class="muted" style="margin-top:0">Sends you the real order email with a working download link, and gives you the thank-you page a buyer sees. It's a US$0 test order, left out of your stats. The card form itself isn't tested.</p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0"><input id="t-email" type="email" placeholder="your email" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit"><button id="t-send" class="btn">Send me a test order</button></p>
+      <p id="t-out" class="muted" style="margin-bottom:0"></p>
+    </div>
+
     <h2 id="waitlist" class="sec">Waitlist</h2>
     <div class="card">
       <p class="muted" style="margin-top:0">People sign up at <a href="/waitlist">/waitlist</a> (add <code>?src=ig</code> etc. to see where they came from).</p>
@@ -449,6 +456,15 @@
     loadBio();
   });
   // ---- Waitlist ----
+  $("t-send").addEventListener("click", async () => {
+    const out = $("t-out"), email = $("t-email").value.trim();
+    if (!email) { out.textContent = "Add your email first."; return; }
+    out.textContent = "Sending…";
+    const r = await fetch("/api/admin/test-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { out.textContent = d.error || "That didn't work. Try again."; return; }
+    out.innerHTML = `${d.emailed ? "Email sent. Check your inbox." : "Order made, but the email didn't send."} <a href="${d.thanksUrl}" target="_blank" rel="noopener">Open the thank-you page</a> · <a href="${d.downloadUrl}" target="_blank" rel="noopener">Download link</a>`;
+  });
   async function loadWaitlist() {
     const r = await fetch("/api/admin/waitlist", {});
     if (!r.ok) { $("wl-sum").textContent = `Couldn't load the waitlist (${r.status}).`; return; }

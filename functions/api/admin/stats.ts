@@ -62,7 +62,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const ord = await env.DB.prepare(
     `SELECT COALESCE(source,'unknown') AS source, COUNT(*) AS orders, SUM(amount_total) AS revenue, SUM(has_21) AS upgrades
-       FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY COALESCE(source,'unknown')`,
+       FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ? GROUP BY COALESCE(source,'unknown')`,
   )
     .bind(sinceIso, untilIso)
     .all<{ source: string; orders: number; revenue: number; upgrades: number }>();
@@ -77,7 +77,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // Orders per Melbourne day (AEDT, +11h; close enough for a daily dashboard).
   const dailyOrders = await env.DB.prepare(
     `SELECT date(datetime(created_at, '+11 hours')) AS day, COUNT(*) AS orders, SUM(amount_total) AS revenue
-       FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY day`,
+       FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ? GROUP BY day`,
   )
     .bind(sinceIso, untilIso)
     .all<{ day: string; orders: number; revenue: number }>();
@@ -97,7 +97,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     ).bind(sinceDay).all<{ hour: number; visitors: number; views: number }>();
     const ho = await env.DB.prepare(
       `SELECT CAST(strftime('%H', datetime(created_at, '+11 hours')) AS INTEGER) AS hour, COUNT(*) AS orders, SUM(amount_total) AS revenue
-         FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY hour`,
+         FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ? GROUP BY hour`,
     ).bind(sinceIso, untilIso).all<{ hour: number; orders: number; revenue: number }>();
     const nowHour = sinceDay === today ? Number(new Date().toLocaleString("en-AU", { hour: "numeric", hour12: false, timeZone: "Australia/Melbourne" })) % 24 : 23;
     hourly = [];
@@ -122,7 +122,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
        FROM events WHERE day >= ? AND day <= ? GROUP BY day)`,
   ).bind(prevSinceDay, prevUntilDay).all<{ visits: number }>()).results;
   const [po] = (await env.DB.prepare(
-    `SELECT COUNT(*) AS orders, COALESCE(SUM(amount_total), 0) AS revenue FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ?`,
+    `SELECT COUNT(*) AS orders, COALESCE(SUM(amount_total), 0) AS revenue FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ?`,
   ).bind(prevSinceIso, sinceIso).all<{ orders: number; revenue: number }>()).results;
   const [firstEv] = (await env.DB.prepare(`SELECT MIN(day) AS day FROM events`).all<{ day: string | null }>()).results;
   const previous = { visitors: pe?.visitors ?? 0, checkouts: pe?.checkouts ?? 0, views: pe?.views ?? 0, visits: pvis?.visits ?? 0,
@@ -138,7 +138,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   ).bind(sinceDay, untilDay).all<{ variant: string; visitors: number; checkouts: number }>();
   const abOrd = await env.DB.prepare(
     `SELECT variant, COUNT(*) AS orders, SUM(amount_total) AS revenue
-       FROM orders WHERE refunded_at IS NULL AND created_at >= ? AND created_at < ? AND variant IS NOT NULL GROUP BY variant`,
+       FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ? AND variant IS NOT NULL GROUP BY variant`,
   ).bind(sinceIso, untilIso).all<{ variant: string; orders: number; revenue: number }>();
   const ab = ["a", "b"].map((v) => {
     const e = abEv.results.find((r) => r.variant === v), o = abOrd.results.find((r) => r.variant === v);

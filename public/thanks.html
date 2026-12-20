@@ -28,7 +28,10 @@
   const secret = qs.get("payment_intent_client_secret");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const fail = (msg) => (box.innerHTML = `<p>${msg}</p><p class="muted">Your payment is safe. Check your email for your links, or reply to the order email and I'll sort it out.</p>`);
-  if (!id || !secret) return fail("I couldn't find your order details on this page.");
+  // Free test orders from the shop admin arrive as ?test=<order>&t=<download token>.
+  const test = qs.get("test"), testToken = qs.get("t");
+  const query = test && testToken ? `test=${encodeURIComponent(test)}&t=${encodeURIComponent(testToken)}` : `payment_intent=${encodeURIComponent(id)}&payment_intent_client_secret=${encodeURIComponent(secret)}`;
+  if (!(test && testToken) && (!id || !secret)) return fail("I couldn't find your order details on this page.");
   if (qs.get("redirect_status") === "failed") {
     box.innerHTML = '<p>That payment didn\'t go through, so you haven\'t been charged.</p><p><a class="btn" href="/">Try again</a></p>';
     return;
@@ -37,7 +40,7 @@
   let tries = 0;
   async function load() {
     try {
-      const r = await fetch(`/api/order?payment_intent=${encodeURIComponent(id)}&payment_intent_client_secret=${encodeURIComponent(secret)}`);
+      const r = await fetch(`/api/order?${query}`);
       if (r.status === 202 && tries++ < 10) return setTimeout(load, 2000);
       if (r.status === 404 || r.status === 400) return fail("I couldn't find that order.");
       if (r.status === 402) {

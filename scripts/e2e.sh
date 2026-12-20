@@ -181,4 +181,17 @@ P=$(curl -sf "$SITE/api/reviews")
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/review")
 [[ "$CODE" == 405 ]] && pass "GET /api/review is 405" || fail "review method $CODE"
 
+# Free test order from the admin (no Stripe): real download link + thank-you page, left out of the stats
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/api/admin/test-order" -d '{"email":"me@example.com"}')
+[[ "$CODE" == 401 ]] && pass "test order needs the admin token" || fail "test order unauth $CODE"
+BEFORE=$(curl -sf -H "Authorization: Bearer $ADMIN" "$SITE/api/admin/stats")
+T=$(curl -sf -X POST -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' "$SITE/api/admin/test-order" -d '{"email":"me@example.com"}')
+TDL=$(node -e 'console.log(JSON.parse(process.argv[1]).downloadUrl)' "$T"); TTH=$(node -e 'console.log(JSON.parse(process.argv[1]).thanksUrl)' "$T")
+[[ "$T" == *'"order":"test_'* ]] && pass "test order made" || fail "test order: $T"
+[[ $(curl -s -o /dev/null -w '%{http_code}' "$TDL") == 200 ]] && pass "test order download link works" || fail "test download"
+O=$(curl -sf "$SITE/api/order?${TTH#*\?}"); [[ "$O" == *'"status":"paid"'* && "$O" == *"me@example.com"* ]] && pass "test order thank-you lookup" || fail "test thanks: $O"
+[[ $(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/order?test=test_nope&t=x") == 404 ]] && pass "unknown test order is 404" || fail "test order 404"
+AFTER=$(curl -sf -H "Authorization: Bearer $ADMIN" "$SITE/api/admin/stats")
+[[ "$(node -e 'const s=JSON.parse(process.argv[1]);console.log(JSON.stringify([s.totals,s.sources,s.ab]))' "$BEFORE")" == "$(node -e 'const s=JSON.parse(process.argv[1]);console.log(JSON.stringify([s.totals,s.sources,s.ab]))' "$AFTER")" ]] && pass "test order left out of the stats" || fail "stats changed by a test order"
+
 echo "All end-to-end checks passed."

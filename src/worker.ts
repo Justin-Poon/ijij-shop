@@ -8,6 +8,7 @@ import { onRequestPost as intent } from "../functions/api/intent.ts";
 import { onRequestGet as order } from "../functions/api/order.ts";
 import { onRequestPost as webhook } from "../functions/api/stripe-webhook.ts";
 import { onRequestPost as resend } from "../functions/api/admin/resend.ts";
+import { onRequestPost as testOrder } from "../functions/api/admin/test-order.ts";
 import { onRequestGet as stats } from "../functions/api/admin/stats.ts";
 import { onRequestPost as track } from "../functions/api/track.ts";
 import { onRequestPost as submitReview } from "../functions/api/review.ts";
@@ -31,6 +32,7 @@ const ROUTES: [method: string, path: string | RegExp, handler: Handler][] = [
   ["POST", "/api/admin/login", adminLogin],
   ["POST", "/api/admin/logout", adminLogout],
   ["POST", "/api/admin/resend", resend],
+  ["POST", "/api/admin/test-order", testOrder],
   ["GET", "/api/admin/stats", stats],
   ["POST", "/api/track", track],
   ["POST", "/api/review", submitReview],

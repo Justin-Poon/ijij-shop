@@ -20,6 +20,9 @@ Countdown in Life OS (project "Launch the v2 guide"). No waitlist (dropped 6 Dec
 - Guide fixes are logged in `ijij-guide-builder/GUIDE_CHANGES.md`.
 
 ## How-tos
+- **Free test of the buyer flow (20 Dec):** shop admin → "Test the buyer flow" → enter an email → "Send me a test order".
+  It makes a US$0 order (`test_…`, left out of the stats), sends the real order email and gives the thank-you page and download link.
+  It doesn't exercise Stripe's card form (`functions/api/admin/test-order.ts`; covered in `scripts/e2e.sh`).
 - The FAQ promises free updates ("I'll send you the newest guide"): send it with Resend from `/admin` when someone asks.
 - Keep editing the same Canva planner designs (no new copies), so existing buyers' links always open the latest version.
 - Bio links: use `?src=tiktok` / `?src=ig` so the admin can tell where buyers came from.

@@ -4,13 +4,22 @@
 
 import type { Env } from "../../src/env.ts";
 import { getPaymentIntent, StripeError } from "../../src/stripe.ts";
-import { fulfil, purchaseFromIntent } from "../../src/fulfil.ts";
+import { downloadUrl, fulfil, plannersFor, purchaseFromIntent } from "../../src/fulfil.ts";
 import { json } from "../../src/util.ts";
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const q = new URL(request.url).searchParams;
   const id = q.get("payment_intent") ?? "";
   const secret = q.get("payment_intent_client_secret") ?? "";
+  // Free test orders from the admin (functions/api/admin/test-order.ts): the download token proves the caller has the link.
+  const testId = q.get("test") ?? "", testToken = q.get("t") ?? "";
+  if (/^test_[A-Za-z0-9_-]+$/.test(testId) && testToken) {
+    const row = await env.DB.prepare(
+      `SELECT o.email, o.has_21 FROM orders o JOIN download_tokens d ON d.order_id = o.id WHERE o.id = ? AND d.token = ?`,
+    ).bind(testId, testToken).first<{ email: string; has_21: number }>();
+    if (!row) return json({ error: "not found" }, 404);
+    return json({ status: "paid", email: row.email, downloadUrl: downloadUrl(env, testToken), planners: plannersFor(env, row.has_21 === 1) });
+  }
   if (!/^pi_[A-Za-z0-9_]+$/.test(id) || !secret) return json({ error: "bad request" }, 400);
 
   try {
