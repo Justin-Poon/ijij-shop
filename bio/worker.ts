@@ -19,7 +19,8 @@ export const LINKS: Record<string, string> = {
   "etsy-21": "https://itsjustinjapan.etsy.com/listing/1887588787",
   "gumroad-notion": "https://justinjapan.gumroad.com/l/notion-14-day-japan-guide/FIRST1000",
   "gumroad-solo": "https://justinjapan.gumroad.com/l/solo-women-japan-travel-kit/FIRST1000",
-  waitlist: "https://shop.itsjustinjapan.com/waitlist?src=bio",
+  shop: "https://shop.itsjustinjapan.com/?src=bio", // the new guide (launch, 20 Dec): first card on the page
+  waitlist: "https://shop.itsjustinjapan.com/?src=bio-waitlist", // launched: old waitlist links now open the shop
   newsletter: "https://itsjustinjapan.beehiiv.com/subscribe",
   instagram: "https://www.instagram.com/itsjustinjapan/",
   tiktok: "https://www.tiktok.com/@itsjustinjapan",
@@ -69,7 +70,7 @@ export default {
       const label = go ? go[1] : "waitlist";
       let dest = LINKS[label];
       if (!dest) return Response.redirect(url.origin + "/", 302);
-      if (!go) dest = "https://shop.itsjustinjapan.com/waitlist?src=link"; // the short link people type
+      if (!go) dest = "https://shop.itsjustinjapan.com/?src=link"; // the short link people typed for the waitlist: now the shop
       if (!bot && request.method === "GET") ctx.waitUntil(log(env, request, "click", go ? label : "waitlist-link", src, campaign).catch(() => {}));
       return new Response(null, { status: 302, headers: { Location: dest, "Cache-Control": "no-store" } });
     }
