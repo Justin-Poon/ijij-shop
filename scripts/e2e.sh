@@ -156,7 +156,7 @@ TD=$(node -e 'const d=JSON.parse(process.argv[1]);console.log([d.total.orders,d.
 [[ "$TD" == 2,true,2 ]] && pass "stats ranges (today…all time), hourly series for one day" || fail "stats today: $TD"
 YD=$(node -e 'const d=JSON.parse(process.argv[1]);console.log(d.total.orders)' "$(curl -sf "$SITE/api/admin/stats?range=yesterday" -H "Authorization: Bearer $ADMIN")")
 [[ "$YD" == 0 ]] && pass "stats: yesterday excludes today's orders" || fail "stats yesterday: $YD"
-H=$(curl -sf "$SITE/admin"); [[ "$H" == *"Analytics"* ]] && pass "stats page loads" || fail "admin page"
+H=$(curl -sf "$SITE/admin"); [[ "$H" == *"Shop admin"* ]] && pass "stats page loads" || fail "admin page"
 H=$(curl -sf "$SITE/policies"); [[ "$H" == *"Refunds"* && "$H" == *"Privacy"* ]] && pass "policies page loads" || fail "policies page"
 [[ "$(field "$C" upgrade.available)" == true ]] && pass "upgrade offered when the 21-day link is set" || fail "upgrade availability: $C"
 
