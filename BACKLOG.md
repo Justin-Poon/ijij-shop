@@ -12,6 +12,7 @@ Countdown in Life OS (project "Launch the v2 guide"). No waitlist (dropped 6 Dec
 1. Release the new guide. 2. Farm Facebook views (Autoposter in the studio). 3. Test Claude-made animations.
 
 ## Live setup (reference)
+- 20 Dec: price dropped to US$30 (`price_1Uot5qAg0KVyXnxVPJxqXbiV`; JAPLAN10 -> $27). The US$40 price below is the old one.
 - Stripe live: US$40 bundle `price_1UfTzlAg0KVyXnxV0cWRA5fd`, US$10 upgrade `price_1UeOGmAg0KVyXnxVOLfnipdc` (hidden until the
   `PLANNER_21_URL` secret is set), JAPLAN10, webhook `we_1Ue7BQAg0KVyXnxVL1OMBtNn` → https://shop.itsjustinjapan.com/api/stripe-webhook.
 - Worker secrets: STRIPE_*, ADMIN_TOKEN (admin + resend tool), RESEND_API_KEY, TURNSTILE_SECRET, PLANNER_14_URL.
