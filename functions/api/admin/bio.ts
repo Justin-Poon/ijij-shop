@@ -9,8 +9,12 @@ import { melbourneDay } from "../../../src/analytics.ts";
 import { isAdmin, json } from "../../../src/util.ts";
 
 const authed = (request: Request, env: Env) => isAdmin(request, env);
-const uniq = `COUNT(DISTINCT COALESCE(visitor, CAST(id AS TEXT)))`;
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
+
+type Ev = { id: number; day: string; kind: string; target: string | null; source: string; campaign: string | null; visitor: string | null; country: string | null };
+const GUIDE = new Set(["gumroad-14", "gumroad-21", "shop"]);
+const isGuide = (t: string | null) => !!t && (t.toLowerCase().startsWith("etsy") || GUIDE.has(t));
+const who = (e: Ev) => e.visitor ?? String(e.id);
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!authed(request, env)) return json({ error: "unauthorised" }, 401);
@@ -20,64 +24,67 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const today = melbourneDay(new Date());
   const prevSince = addDays(since, -days), prevUntil = addDays(since, -1);
-  const [tot] = await q<{ visitors: number; views: number }>(`SELECT ${uniq} AS visitors, COUNT(*) AS views FROM bio_events WHERE kind='view' AND day >= ?`, since);
-  // The same-length period just before, for the ▲/▼ comparison on the tiles.
-  const [prev] = await q<{ visitors: number; etsy: number }>(
-    `SELECT COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21','shop')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
-       FROM bio_events WHERE day >= ? AND day <= ?`, prevSince, prevUntil);
   const [first] = await q<{ day: string | null }>(`SELECT MIN(day) AS day FROM bio_events`);
   const firstDay = first?.day ?? today;
-  const links = await q<{ target: string; clicks: number; people: number }>(
-    `SELECT target, COUNT(*) AS clicks, ${uniq} AS people FROM bio_events WHERE kind='click' AND day >= ? GROUP BY target ORDER BY people DESC`, since);
-  const dailyRows = await q<{ day: string; visitors: number; etsy: number; clickers: number }>(
-    `SELECT day,
-            COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21','shop')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy,
-            COUNT(DISTINCT CASE WHEN kind='click' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS clickers
-       FROM bio_events WHERE day >= ? GROUP BY day ORDER BY day`, since);
+  const posts = await q<{ id: number; day: string; title: string; platform: string | null; views: number | null; studio_id: number | null }>(
+    `SELECT id, day, title, platform, views, studio_id FROM bio_posts ORDER BY day DESC, id DESC LIMIT 50`);
+
+  // ONE read of the events, then everything is counted here (21 Dec). Before, each tile, chart and post ran its own
+  // query over the table (about 35 per page load), and a day of checking the stats used up D1's 5 million daily row reads.
+  const earliest = [prevSince, ...posts.map((p) => addDays(p.day, -7))].reduce((a, b) => (b < a ? b : a), since);
+  const rows = await q<Ev>(`SELECT id, day, kind, target, source, campaign, visitor, country FROM bio_events WHERE day >= ?`, earliest);
+
+  const uniqBy = <K>(list: Ev[], key: (e: Ev) => K) => { const m = new Map<K, Set<string>>(); for (const e of list) { const k = key(e); (m.get(k) ?? m.set(k, new Set()).get(k)!).add(who(e)); } return m; };
+  const count = (list: Ev[]) => new Set(list.map(who)).size;
+  const range = rows.filter((e) => e.day >= since);
+  const views = range.filter((e) => e.kind === "view"), clicks = range.filter((e) => e.kind === "click");
+  const tot = { visitors: count(views), views: views.length };
+  // The same-length period just before, for the ▲/▼ comparison on the tiles.
+  const before = rows.filter((e) => e.day >= prevSince && e.day <= prevUntil);
+  const prev = { visitors: count(before.filter((e) => e.kind === "view")), etsy: count(before.filter((e) => e.kind === "click" && isGuide(e.target))) };
+
+  const linkPeople = uniqBy(clicks, (e) => e.target);
+  const links = [...linkPeople].map(([target, set]) => ({ target, clicks: clicks.filter((e) => e.target === target).length, people: set.size }))
+    .sort((a, b) => b.people - a.people) as { target: string; clicks: number; people: number }[];
+
+  const dayViews = uniqBy(views, (e) => e.day), dayClicks = uniqBy(clicks, (e) => e.day), dayGuide = uniqBy(clicks.filter((e) => isGuide(e.target)), (e) => e.day);
   // One bar per day from when tracking started (or the range start), zeros included, so gaps show as gaps.
-  const byDay = new Map(dailyRows.map((d) => [d.day, d]));
   const daily = [];
-  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) daily.push(byDay.get(d) ?? { day: d, visitors: 0, etsy: 0, clickers: 0 });
-  const sources = await q<{ source: string; visitors: number }>(
-    `SELECT source, ${uniq} AS visitors FROM bio_events WHERE kind='view' AND day >= ? GROUP BY source ORDER BY visitors DESC`, since);
-  const campaigns = await q<{ campaign: string; visitors: number; etsy: number }>(
-    `SELECT campaign,
-            COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-            COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21','shop')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
-       FROM bio_events WHERE campaign IS NOT NULL AND day >= ? GROUP BY campaign ORDER BY visitors DESC`, since);
-  const countries = await q<{ country: string; visitors: number }>(
-    `SELECT COALESCE(country,'?') AS country, ${uniq} AS visitors FROM bio_events WHERE kind='view' AND day >= ? GROUP BY country ORDER BY visitors DESC LIMIT 8`, since);
+  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1))
+    daily.push({ day: d, visitors: dayViews.get(d)?.size ?? 0, etsy: dayGuide.get(d)?.size ?? 0, clickers: dayClicks.get(d)?.size ?? 0 });
+
+  const sources = [...uniqBy(views, (e) => e.source)].map(([source, set]) => ({ source, visitors: set.size })).sort((a, b) => b.visitors - a.visitors);
+  const withCampaign = range.filter((e) => e.campaign != null);
+  const campViews = uniqBy(withCampaign.filter((e) => e.kind === "view"), (e) => e.campaign), campGuide = uniqBy(withCampaign.filter((e) => e.kind === "click" && isGuide(e.target)), (e) => e.campaign);
+  const campaigns = [...new Set(withCampaign.map((e) => e.campaign as string))]
+    .map((campaign) => ({ campaign, visitors: campViews.get(campaign)?.size ?? 0, etsy: campGuide.get(campaign)?.size ?? 0 })).sort((a, b) => b.visitors - a.visitors);
+  const countries = [...uniqBy(views, (e) => e.country ?? "?")].map(([country, set]) => ({ country, visitors: set.size })).sort((a, b) => b.visitors - a.visitors).slice(0, 8);
 
   // Each post: visitors and Etsy clickers on the day it went out + the 2 days after, against the days before
   // (up to 7). "Usual" needs at least 3 days of tracking before the post, otherwise it isn't shown.
-  const posts = await q<{ id: number; day: string; title: string; platform: string | null; views: number | null; studio_id: number | null }>(
-    `SELECT id, day, title, platform, views, studio_id FROM bio_posts ORDER BY day DESC, id DESC LIMIT 50`);
-  const window = async (from: string, to: string) =>
-    (await q<{ visitors: number; etsy: number }>(
-      `SELECT COUNT(DISTINCT CASE WHEN kind='view' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS visitors,
-              COUNT(DISTINCT CASE WHEN kind='click' AND (target LIKE 'etsy%' OR target IN ('gumroad-14','gumroad-21','shop')) THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS etsy
-         FROM bio_events WHERE day >= ? AND day <= ?`, from, to))[0];
+  const window = (from: string, to: string) => {
+    const w = rows.filter((e) => e.day >= from && e.day <= to);
+    return { visitors: count(w.filter((e) => e.kind === "view")), etsy: count(w.filter((e) => e.kind === "click" && isGuide(e.target))) };
+  };
   const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
   const postStats = [];
   for (const p of posts) {
     const end = addDays(p.day, 2) < today ? addDays(p.day, 2) : today;
-    const after = await window(p.day, end);
+    const after = window(p.day, end);
     const span = daysBetween(p.day, end) + 1; // 1–3 days so far
     const start = addDays(p.day, -7) < firstDay ? firstDay : addDays(p.day, -7);
     const history = Math.max(0, daysBetween(start, p.day));
     let baseline: number | null = null, extra: number | null = null;
     if (history >= 3) {
-      const before = await window(start, addDays(p.day, -1));
-      baseline = Math.round((before.visitors / history) * span);
+      const usual = window(start, addDays(p.day, -1));
+      baseline = Math.round((usual.visitors / history) * span);
       extra = Math.max(0, after.visitors - baseline);
     }
     postStats.push({ ...p, visitors: after.visitors, etsy: after.etsy, days: span, baseline, extra,
       etsyPer1k: p.views ? Math.round((after.etsy / p.views) * 10000) / 10 : null });
   }
 
-  const etsy = links.filter((l) => l.target.startsWith("etsy") || l.target === "shop" || l.target === "gumroad-14" || l.target === "gumroad-21").reduce((n, l) => n + l.people, 0);
+  const etsy = links.filter((l) => isGuide(l.target)).reduce((n, l) => n + l.people, 0);
   return json({
     total: { visitors: tot.visitors, views: tot.views, etsyClickers: etsy, etsyRate: tot.visitors ? etsy / tot.visitors : null },
     previous: { visitors: prev.visitors, etsyClickers: prev.etsy, hasData: prevUntil >= firstDay },
