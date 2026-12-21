@@ -259,6 +259,11 @@
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then(async (cfg) => {
       setPrice("bundle", cfg.bundle.display);
+      // A crossed-out "was" price before the real one, when the shop has one set.
+      if (cfg.bundle.was) document.querySelectorAll('.price[data-price="bundle"]').forEach((el) => {
+        const s = document.createElement("s"); s.className = "was"; s.textContent = cfg.bundle.was;
+        el.prepend(s, " ");
+      });
       setPrice("upgrade", cfg.upgrade.display);
       if (cfg.upgrade.available === false) {
         document.querySelector(".bump").hidden = true;

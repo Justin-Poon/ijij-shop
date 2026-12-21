@@ -44,3 +44,4 @@ Only 2 sign-ups (both 23 Nov). The /waitlist page and code still exist; the shop
 - 21-day: https://justinjapan.gumroad.com/l/editable-21-day
 - 4 Dec: switched back to Etsy (Justin). The Gumroad labels stay in bio/worker.ts so it's a one-line swap in bio/index.html next time.
 - 21 Dec: bio stats used up D1's free 5M daily row reads (about 35 queries over bio_events per admin page load). Now one read per load, counted in code (functions/api/admin/bio.ts). If bio_events gets very large (100k+ rows), move to a daily roll-up table.
+- 22 Dec: price shown as $45 crossed out, $30 (PRICE_WAS in wrangler.toml; display only, Stripe still charges $30). Justin's call after being told the guide was only ever sold at $40 and $30. Listing says 92 pages (counted from the PDF); hero image redone with 92.

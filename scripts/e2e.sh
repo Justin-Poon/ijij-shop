@@ -46,6 +46,7 @@ sign() { node --experimental-strip-types --no-warnings -e "import('./src/stripe.
 
 C=$(curl -sf "$SITE/api/config")
 [[ "$(field "$C" bundle.display)" == "\$39" && "$(field "$C" upgrade.display)" == "\$10" && "$(field "$C" publishableKey)" == pk_test_mock ]] && pass "config: prices + publishable key" || fail "config: $C"
+[[ "$(field "$C" bundle.was)" == "\$45" ]] && pass "config: crossed-out was price" || fail "config was price: $C"
 
 # Quotes and discount codes
 Q=$(post /api/quote '{"upgrade":false}');               [[ "$(field "$Q" total)" == 3900 ]] && pass "quote: bundle = 3900" || fail "quote $Q"

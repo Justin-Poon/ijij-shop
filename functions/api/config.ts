@@ -20,7 +20,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
         // Only show the bot check once the server can verify it (secret set).
         turnstileSiteKey: env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY ? env.TURNSTILE_SITE_KEY : null,
         currency: q.currency,
-        bundle: { amount: q.bundle, display: formatMoney(q.bundle, q.currency) },
+        // "Was" price shown crossed out beside the real one (PRICE_WAS, in cents). Only shown when it's higher than what's charged.
+        bundle: { amount: q.bundle, display: formatMoney(q.bundle, q.currency), was: Number(env.PRICE_WAS) > q.bundle ? formatMoney(Number(env.PRICE_WAS), q.currency) : null },
         upgrade: { amount: q.upgrade, display: formatMoney(q.upgrade, q.currency), available: upgradeAvailable(env) },
       },
       200,

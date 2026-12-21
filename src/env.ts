@@ -17,6 +17,8 @@ export interface Env {
   STRIPE_PRICE_UPGRADE: string;
   PLANNER_14_URL: string;
   PLANNER_21_URL: string;
+  /** Crossed-out "was" price on the product page, in cents (e.g. "4500"). Display only: the charge is always the Stripe price. */
+  PRICE_WAS?: string;
   RESEND_API_KEY?: string;
   ADMIN_TOKEN?: string;
 
