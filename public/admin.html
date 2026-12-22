@@ -215,7 +215,7 @@
     </div>
 
     <h2 id="bio" class="sec">Bio link <span class="muted" style="font-weight:400">itsjustinjapan.com</span></h2>
-    <p class="muted" style="margin:-6px 0 10px">Visits to your bio page and taps on each link. Unique visitors are counted once a day (no cookies). <span id="bio-since"></span></p>
+    <p class="muted" style="margin:-6px 0 10px">Visits to your bio page and taps on each link. Unique visitors are counted once a day (no cookies), so someone who comes back on another day counts again. <span id="bio-since"></span></p>
     <div class="tiles" id="bio-tiles"></div>
     <div class="card">
       <h3>Visitors per day</h3>
@@ -417,11 +417,14 @@
     const ch = (now - before) / before;
     return `<div class="d ${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(ch * 100))}% vs previous ${days === 1 ? "day" : days + " days"}</div>`;
   };
-  async function loadBio() {
-    const r = await fetch(`/api/admin/bio?days=${bioDays}`, {});
+  // The counts are kept for 5 minutes on the server; fresh = count again now (the Refresh button, and after changing a post).
+  async function loadBio(fresh) {
+    const r = await fetch(`/api/admin/bio?days=${bioDays}${fresh ? "&fresh=1" : ""}`, {});
     if (!r.ok) { $("bio-tiles").innerHTML = `<p class="err">Couldn't load bio stats (${r.status}).</p>`; return; }
     const d = await r.json(); const t = d.total, pv = d.previous;
-    $("bio-since").textContent = `Tracking since ${shortDay(d.trackingSince)}.`;
+    const mins = d.countedAt ? Math.max(0, Math.round((Date.now() - Date.parse(d.countedAt)) / 60000)) : 0;
+    $("bio-since").innerHTML = `Tracking since ${shortDay(d.trackingSince)}. Counted ${mins < 1 ? "just now" : mins + " min ago"}. <a href="#" id="bio-fresh">Refresh now</a>`;
+    $("bio-fresh").onclick = (e) => { e.preventDefault(); e.target.textContent = "Counting…"; loadBio(true); };
     const tapsAll = d.links.reduce((n, l) => n + l.clicks, 0);
     $("bio-tiles").innerHTML = [
       ["Bio visitors", t.visitors, delta(t.visitors, pv.visitors, pv.hasData)],
@@ -453,7 +456,7 @@
     const el = e.target.closest("[data-views]"); if (!el) return;
     await fetch("/api/admin/bio", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "views", id: Number(el.dataset.views), views: el.value }) });
-    loadBio();
+    loadBio(true);
   });
   // Quick add from the studio's "Posted today" button: /admin#post=<title>&day=YYYY-MM-DD&platform=instagram
   async function quickAdd() {
@@ -462,18 +465,18 @@
     history.replaceState(null, "", location.pathname);
     const r = await fetch("/api/admin/bio", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "add", day: h.get("day"), title: h.get("post"), platform: h.get("platform") || "instagram" }) });
-    if (r.ok) { alert(`Added "${h.get("post")}" (${h.get("day")}) to Traffic from each post.`); loadBio(); }
+    if (r.ok) { alert(`Added "${h.get("post")}" (${h.get("day")}) to Traffic from each post.`); loadBio(true); }
   }
   $("bio-add").addEventListener("submit", async (e) => {
     e.preventDefault();
     await fetch("/api/admin/bio", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "add", day: $("bio-day").value, title: $("bio-title").value, platform: $("bio-plat").value, views: $("bio-views").value }) });
-    $("bio-title").value = ""; $("bio-views").value = ""; loadBio();
+    $("bio-title").value = ""; $("bio-views").value = ""; loadBio(true);
   });
   $("bio-posts").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-del]"); if (!b || !confirm("Remove this post?")) return;
     await fetch("/api/admin/bio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: Number(b.dataset.del) }) });
-    loadBio();
+    loadBio(true);
   });
   $("t-send").addEventListener("click", async () => {
     const out = $("t-out"), email = $("t-email").value.trim();

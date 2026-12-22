@@ -12,85 +12,143 @@ const authed = (request: Request, env: Env) => isAdmin(request, env);
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
 
 type Ev = { id: number; day: string; kind: string; target: string | null; source: string; campaign: string | null; visitor: string | null; country: string | null };
+/** One day's counts. Unique visitors are per day (the visitor hash changes daily anyway). */
+export type DaySum = {
+  views: number; visitors: number; clickers: number; guide: number;
+  links: Record<string, [number, number]>;      // target -> [taps, people]
+  sources: Record<string, number>;              // source -> visitors
+  campaigns: Record<string, [number, number]>;  // campaign -> [visitors, guide clickers]
+  countries: Record<string, number>;            // country -> visitors
+};
 const GUIDE = new Set(["gumroad-14", "gumroad-21", "shop"]);
 const isGuide = (t: string | null) => !!t && (t.toLowerCase().startsWith("etsy") || GUIDE.has(t));
 const who = (e: Ev) => e.visitor ?? String(e.id);
+const CACHE_SECONDS = 300;
 
-export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+export function summariseDay(list: Ev[]): DaySum {
+  const sets = (key: (e: Ev) => string | null, of: Ev[]) => { const m = new Map<string, Set<string>>(); for (const e of of) { const k = key(e); if (k == null) continue; (m.get(k) ?? m.set(k, new Set()).get(k)!).add(who(e)); } return m; };
+  const size = (m: Map<string, Set<string>>) => Object.fromEntries([...m].map(([k, s]) => [k, s.size]));
+  const views = list.filter((e) => e.kind === "view"), clicks = list.filter((e) => e.kind === "click"), guide = clicks.filter((e) => isGuide(e.target));
+  const linkPeople = sets((e) => e.target ?? "", clicks);
+  const campV = sets((e) => e.campaign, views), campG = sets((e) => e.campaign, guide);
+  return {
+    views: views.length, visitors: new Set(views.map(who)).size, clickers: new Set(clicks.map(who)).size, guide: new Set(guide.map(who)).size,
+    links: Object.fromEntries([...linkPeople].map(([k, s]) => [k, [clicks.filter((e) => (e.target ?? "") === k).length, s.size]])),
+    sources: size(sets((e) => e.source, views)),
+    campaigns: Object.fromEntries([...new Set([...campV.keys(), ...campG.keys()])].map((c) => [c, [campV.get(c)?.size ?? 0, campG.get(c)?.size ?? 0]])),
+    countries: size(sets((e) => e.country ?? "?", views)),
+  };
+}
+
+const cacheFor = (request: Request, days: number) => {
+  const c = typeof caches === "undefined" ? null : (caches as unknown as { default: Cache }).default;
+  return c ? { c, key: new Request(new URL(`/api/admin/bio-saved?days=${days}`, request.url).toString()) } : null;
+};
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   if (!authed(request, env)) return json({ error: "unauthorised" }, 401);
-  const days = Math.min(Math.max(Number(new URL(request.url).searchParams.get("days")) || 30, 1), 365);
+  const url = new URL(request.url);
+  const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 30, 1), 365);
+  // The counts are kept for 5 minutes, so opening the page again doesn't read the database again. ?fresh=1 (the
+  // "Refresh now" button, and after adding or removing a post) counts again.
+  const saved = cacheFor(request, days);
+  if (saved && !url.searchParams.has("fresh")) {
+    const hit = await saved.c.match(saved.key).catch(() => undefined);
+    if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  }
   const since = melbourneDay(new Date(Date.now() - (days - 1) * 86400_000));
   const q = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results);
 
   const today = melbourneDay(new Date());
   const prevSince = addDays(since, -days), prevUntil = addDays(since, -1);
-  const [first] = await q<{ day: string | null }>(`SELECT MIN(day) AS day FROM bio_events`);
+  const [first] = await q<{ day: string | null }>(`SELECT COALESCE((SELECT MIN(day) FROM bio_daily), (SELECT MIN(day) FROM bio_events)) AS day`);
   const firstDay = first?.day ?? today;
   const posts = await q<{ id: number; day: string; title: string; platform: string | null; views: number | null; studio_id: number | null }>(
     `SELECT id, day, title, platform, views, studio_id FROM bio_posts ORDER BY day DESC, id DESC LIMIT 50`);
 
-  // ONE read of the events, then everything is counted here (21 Dec). Before, each tile, chart and post ran its own
-  // query over the table (about 35 per page load), and a day of checking the stats used up D1's 5 million daily row reads.
-  const earliest = [prevSince, ...posts.map((p) => addDays(p.day, -7))].reduce((a, b) => (b < a ? b : a), since);
-  const rows = await q<Ev>(`SELECT id, day, kind, target, source, campaign, visitor, country FROM bio_events WHERE day >= ?`, earliest);
+  // Finished days come from bio_daily (one row a day). Only today is counted from the visits themselves, plus any
+  // finished day that has no row yet (normally just yesterday, the first time the page is opened), which is then saved.
+  let earliest = [prevSince, ...posts.map((p) => addDays(p.day, -7))].reduce((a, b) => (b < a ? b : a), since);
+  if (earliest < firstDay) earliest = firstDay;
+  const sums = new Map<string, DaySum>();
+  for (const r of await q<{ day: string; summary: string }>(`SELECT day, summary FROM bio_daily WHERE day >= ? AND day < ?`, earliest, today)) {
+    try { sums.set(r.day, JSON.parse(r.summary) as DaySum); } catch { /* a broken row is counted again below */ }
+  }
+  let from = today;
+  for (let d = earliest; d < today; d = addDays(d, 1)) if (!sums.has(d)) { from = d; break; }
+  const raw = await q<Ev>(`SELECT id, day, kind, target, source, campaign, visitor, country FROM bio_events WHERE day >= ?`, from);
+  const byDay = new Map<string, Ev[]>();
+  for (const e of raw) (byDay.get(e.day) ?? byDay.set(e.day, []).get(e.day)!).push(e);
+  const fresh: [string, DaySum][] = [];
+  for (let d = from; d <= today; d = addDays(d, 1)) {
+    if (d < today && sums.has(d)) continue;
+    const s = summariseDay(byDay.get(d) ?? []);
+    sums.set(d, s);
+    if (d < today) fresh.push([d, s]);
+  }
+  if (fresh.length) {
+    const now = new Date().toISOString();
+    const save = env.DB.batch(fresh.map(([d, s]) => env.DB.prepare(`INSERT OR REPLACE INTO bio_daily (day, summary, made_at) VALUES (?, ?, ?)`).bind(d, JSON.stringify(s), now)));
+    await save.catch((err) => console.error("bio_daily save failed", err));
+  }
 
-  const uniqBy = <K>(list: Ev[], key: (e: Ev) => K) => { const m = new Map<K, Set<string>>(); for (const e of list) { const k = key(e); (m.get(k) ?? m.set(k, new Set()).get(k)!).add(who(e)); } return m; };
-  const count = (list: Ev[]) => new Set(list.map(who)).size;
-  const range = rows.filter((e) => e.day >= since);
-  const views = range.filter((e) => e.kind === "view"), clicks = range.filter((e) => e.kind === "click");
-  const tot = { visitors: count(views), views: views.length };
+  const EMPTY: DaySum = { views: 0, visitors: 0, clickers: 0, guide: 0, links: {}, sources: {}, campaigns: {}, countries: {} };
+  const span = (a: string, b: string) => { const out: DaySum[] = []; for (let d = a < firstDay ? firstDay : a; d <= b && d <= today; d = addDays(d, 1)) out.push(sums.get(d) ?? EMPTY); return out; };
+  const add = (list: DaySum[], pick: (s: DaySum) => number) => list.reduce((n, s) => n + pick(s), 0);
+  const merge = (list: DaySum[], pick: (s: DaySum) => Record<string, number>) => { const m = new Map<string, number>(); for (const s of list) for (const [k, v] of Object.entries(pick(s))) m.set(k, (m.get(k) ?? 0) + v); return m; };
+
+  const range = span(since, today);
+  const tot = { visitors: add(range, (s) => s.visitors), views: add(range, (s) => s.views) };
   // The same-length period just before, for the ▲/▼ comparison on the tiles.
-  const before = rows.filter((e) => e.day >= prevSince && e.day <= prevUntil);
-  const prev = { visitors: count(before.filter((e) => e.kind === "view")), etsy: count(before.filter((e) => e.kind === "click" && isGuide(e.target))) };
+  const before = span(prevSince, prevUntil);
+  const prev = { visitors: add(before, (s) => s.visitors), etsy: add(before, (s) => s.guide) };
 
-  const linkPeople = uniqBy(clicks, (e) => e.target);
-  const links = [...linkPeople].map(([target, set]) => ({ target, clicks: clicks.filter((e) => e.target === target).length, people: set.size }))
-    .sort((a, b) => b.people - a.people) as { target: string; clicks: number; people: number }[];
+  const taps = merge(range, (s) => Object.fromEntries(Object.entries(s.links).map(([k, v]) => [k, v[0]]))), people = merge(range, (s) => Object.fromEntries(Object.entries(s.links).map(([k, v]) => [k, v[1]])));
+  const links = [...people].map(([target, n]) => ({ target, clicks: taps.get(target) ?? 0, people: n })).sort((a, b) => b.people - a.people);
 
-  const dayViews = uniqBy(views, (e) => e.day), dayClicks = uniqBy(clicks, (e) => e.day), dayGuide = uniqBy(clicks.filter((e) => isGuide(e.target)), (e) => e.day);
   // One bar per day from when tracking started (or the range start), zeros included, so gaps show as gaps.
   const daily = [];
-  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1))
-    daily.push({ day: d, visitors: dayViews.get(d)?.size ?? 0, etsy: dayGuide.get(d)?.size ?? 0, clickers: dayClicks.get(d)?.size ?? 0 });
+  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) { const s = sums.get(d) ?? EMPTY; daily.push({ day: d, visitors: s.visitors, etsy: s.guide, clickers: s.clickers }); }
 
-  const sources = [...uniqBy(views, (e) => e.source)].map(([source, set]) => ({ source, visitors: set.size })).sort((a, b) => b.visitors - a.visitors);
-  const withCampaign = range.filter((e) => e.campaign != null);
-  const campViews = uniqBy(withCampaign.filter((e) => e.kind === "view"), (e) => e.campaign), campGuide = uniqBy(withCampaign.filter((e) => e.kind === "click" && isGuide(e.target)), (e) => e.campaign);
-  const campaigns = [...new Set(withCampaign.map((e) => e.campaign as string))]
-    .map((campaign) => ({ campaign, visitors: campViews.get(campaign)?.size ?? 0, etsy: campGuide.get(campaign)?.size ?? 0 })).sort((a, b) => b.visitors - a.visitors);
-  const countries = [...uniqBy(views, (e) => e.country ?? "?")].map(([country, set]) => ({ country, visitors: set.size })).sort((a, b) => b.visitors - a.visitors).slice(0, 8);
+  const sources = [...merge(range, (s) => s.sources)].map(([source, visitors]) => ({ source, visitors })).sort((a, b) => b.visitors - a.visitors);
+  const campV = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[0]]))), campG = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[1]])));
+  const campaigns = [...campV].map(([campaign, visitors]) => ({ campaign, visitors, etsy: campG.get(campaign) ?? 0 })).sort((a, b) => b.visitors - a.visitors);
+  const countries = [...merge(range, (s) => s.countries)].map(([country, visitors]) => ({ country, visitors })).sort((a, b) => b.visitors - a.visitors).slice(0, 8);
 
   // Each post: visitors and Etsy clickers on the day it went out + the 2 days after, against the days before
   // (up to 7). "Usual" needs at least 3 days of tracking before the post, otherwise it isn't shown.
-  const window = (from: string, to: string) => {
-    const w = rows.filter((e) => e.day >= from && e.day <= to);
-    return { visitors: count(w.filter((e) => e.kind === "view")), etsy: count(w.filter((e) => e.kind === "click" && isGuide(e.target))) };
-  };
+  const window = (a: string, b: string) => { const w = span(a, b); return { visitors: add(w, (s) => s.visitors), etsy: add(w, (s) => s.guide) }; };
   const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
   const postStats = [];
   for (const p of posts) {
     const end = addDays(p.day, 2) < today ? addDays(p.day, 2) : today;
     const after = window(p.day, end);
-    const span = daysBetween(p.day, end) + 1; // 1–3 days so far
+    const len = daysBetween(p.day, end) + 1; // 1–3 days so far
     const start = addDays(p.day, -7) < firstDay ? firstDay : addDays(p.day, -7);
     const history = Math.max(0, daysBetween(start, p.day));
     let baseline: number | null = null, extra: number | null = null;
     if (history >= 3) {
       const usual = window(start, addDays(p.day, -1));
-      baseline = Math.round((usual.visitors / history) * span);
+      baseline = Math.round((usual.visitors / history) * len);
       extra = Math.max(0, after.visitors - baseline);
     }
-    postStats.push({ ...p, visitors: after.visitors, etsy: after.etsy, days: span, baseline, extra,
+    postStats.push({ ...p, visitors: after.visitors, etsy: after.etsy, days: len, baseline, extra,
       etsyPer1k: p.views ? Math.round((after.etsy / p.views) * 10000) / 10 : null });
   }
 
   const etsy = links.filter((l) => isGuide(l.target)).reduce((n, l) => n + l.people, 0);
-  return json({
+  const out = {
     total: { visitors: tot.visitors, views: tot.views, etsyClickers: etsy, etsyRate: tot.visitors ? etsy / tot.visitors : null },
     previous: { visitors: prev.visitors, etsyClickers: prev.etsy, hasData: prevUntil >= firstDay },
     trackingSince: firstDay,
+    countedAt: new Date().toISOString(),
     links, daily, sources, campaigns, countries, posts: postStats,
-  });
+  };
+  if (saved) {
+    const keep = saved.c.put(saved.key, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_SECONDS}` } })).catch(() => {});
+    if (waitUntil) waitUntil(keep);
+  }
+  return json(out);
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {

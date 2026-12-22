@@ -143,6 +143,16 @@ curl -sf -X POST "$MOCKURL/__succeed/$PI3" >/dev/null
 curl -sf "$SITE/api/order?payment_intent=$PI3&payment_intent_client_secret=$SECRET3" >/dev/null
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/admin/stats")
 [[ "$CODE" == 401 ]] && pass "stats need the admin token" || fail "stats auth $CODE"
+# Bio link stats: seed two visits yesterday and one today straight into the local database, then read the stats twice.
+YDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date(Date.now()-864e5)))')
+TDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date()))')
+npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --command "INSERT INTO bio_events (ts, day, kind, target, source, visitor) VALUES ('x','$YDAY','view',NULL,'instagram','a'),('x','$YDAY','click','shop','instagram','a'),('x','$TDAY','view',NULL,'tiktok','b')" >/dev/null 2>&1
+B=$(curl -sf "$SITE/api/admin/bio?days=7&fresh=1" -H "Authorization: Bearer $ADMIN") || fail "bio stats"
+[[ "$(field "$B" total.visitors)" == "2" && "$(field "$B" total.etsyClickers)" == "1" && "$(field "$B" trackingSince)" == "$YDAY" ]] && pass "bio stats: totals from the daily summary + today" || fail "bio stats: $B"
+ROWS=$(npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --command "SELECT COUNT(*) AS n FROM bio_daily WHERE day='$YDAY'" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
+[[ "$ROWS" == "1" ]] && pass "bio stats: yesterday saved as one summary row" || fail "bio_daily rows: $ROWS"
+B2=$(curl -sf "$SITE/api/admin/bio?days=7" -H "Authorization: Bearer $ADMIN") || fail "bio stats (second load)"
+[[ "$(field "$B2" total.visitors)" == "2" ]] && pass "bio stats: second load matches" || fail "bio stats second load: $B2"
 S=$(curl -sf "$SITE/api/admin/stats?days=7" -H "Authorization: Bearer $ADMIN")
 TT=$(node -e 'const d=JSON.parse(process.argv[1]);const r=d.sources.find(s=>s.source==="tiktok");console.log([r.visitors,r.checkouts,r.orders,r.revenue,r.conversion].join(","))' "$S")
 [[ "$TT" == "1,1,1,3900,1" ]] && pass "stats: tiktok 1 visitor → 1 checkout → 1 order, 100%" || fail "stats tiktok: $TT / $S"
