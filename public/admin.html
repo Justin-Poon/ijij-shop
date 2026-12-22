@@ -231,9 +231,9 @@
       <div class="chartbox"><span class="ymax" id="ps-tmax"></span><div class="chart" id="ps-taps" style="height:90px"></div></div>
       <div class="chartbox"><span class="ymax" id="ps-smax"></span><div class="chart" id="ps-sales" style="height:70px"></div></div>
       <div class="xaxis"><span id="ps-x0"></span><span id="ps-x1"></span></div>
-      <div class="legend"><span><i class="sq" style="background:var(--ink);border-radius:50%"></i>Post went out</span><span><i class="sq" style="background:var(--s2)"></i>Tapped the guide</span><span><i class="sq" style="background:var(--maroon)"></i>Sales (Etsy + shop)</span></div>
+      <div class="legend"><span><i class="sq" style="background:var(--ink);border-radius:50%"></i>Post went out</span><span><i class="sq" style="background:var(--s2)"></i>Tapped the guide</span><span><i class="sq" style="background:#c8731f"></i>Etsy sales (old guide)</span><span><i class="sq" style="background:var(--s1)"></i>New guide sales (this shop)</span></div>
       <details class="more" style="margin-top:8px"><summary class="muted" style="cursor:pointer">Week by week</summary>
-        <div class="wrap" style="margin-top:6px"><table><thead><tr><th>Week starting</th><th>Posts</th><th>Tapped the guide</th><th>Sales</th><th>Sales per tap</th></tr></thead><tbody id="ps-weeks"></tbody></table></div>
+        <div class="wrap" style="margin-top:6px"><table><thead><tr><th>Week starting</th><th>Posts</th><th>Tapped the guide</th><th>Etsy sales</th><th>New guide sales</th><th>Sales per tap</th></tr></thead><tbody id="ps-weeks"></tbody></table></div>
       </details>
     </div>
     <div class="card">
@@ -456,17 +456,21 @@
         ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--ink)">▲</span>` : ""}</div>`).join("");
     // Posts, guide taps and sales: three bar rows that share the same day columns (separate scales, never one mixed axis).
     const nPosts = (day) => (postsOn[day] || []).length;
-    const tip = (x) => `${shortDay(x.day)}: ${nPosts(x.day)} post${nPosts(x.day) === 1 ? "" : "s"}, ${x.etsy} tapped the guide, ${x.sales ?? 0} sale${x.sales === 1 ? "" : "s"}${postsOn[x.day] ? " · " + esc(postsOn[x.day].join(", ")) : ""}`;
+    const tip = (x) => `${shortDay(x.day)}: ${nPosts(x.day)} post${nPosts(x.day) === 1 ? "" : "s"}, ${x.etsy} tapped the guide, ${x.salesEtsy ?? 0} Etsy sale${x.salesEtsy === 1 ? "" : "s"}, ${x.salesShop ?? 0} new guide sale${x.salesShop === 1 ? "" : "s"}${postsOn[x.day] ? " · " + esc(postsOn[x.day].join(", ")) : ""}`;
     const tMax = Math.max(1, ...d.daily.map((x) => x.etsy)), sMax = Math.max(1, ...d.daily.map((x) => x.sales ?? 0));
     $("ps-tmax").textContent = tMax; $("ps-smax").textContent = sMax;
     $("ps-posts").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:none;min-height:0;display:flex;justify-content:center;gap:1px">${"<span style='width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none'></span>".repeat(Math.min(3, nPosts(x.day)))}</div>`).join("");
     $("ps-taps").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:var(--s2);height:${Math.round((x.etsy / tMax) * 100)}%"></div>`).join("");
-    $("ps-sales").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:var(--maroon);height:${Math.round(((x.sales ?? 0) / sMax) * 100)}%;${x.sales ? "" : "min-height:0;"}"></div>`).join("");
+    // Sales bars are stacked: Etsy (old guide) at the bottom, this shop's new-guide sales on top, with a thin gap between.
+    $("ps-sales").innerHTML = d.daily.map((x) => { const e = x.salesEtsy ?? 0, s = x.salesShop ?? 0;
+      return `<div title="${tip(x)}" style="background:none;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px">
+        ${s ? `<span style="display:block;height:${(s / sMax) * 100}%;background:var(--s1);border-radius:4px 4px 0 0"></span>` : ""}
+        ${e ? `<span style="display:block;height:${(e / sMax) * 100}%;background:#c8731f;border-radius:${s ? "0" : "4px 4px 0 0"}"></span>` : ""}</div>`; }).join("");
     $("ps-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : ""; $("ps-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
     const weeks = new Map();
     for (const x of d.daily) { const dt = new Date(x.day + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7)); const k = dt.toISOString().slice(0, 10);
-      const w = weeks.get(k) || weeks.set(k, { posts: 0, taps: 0, sales: 0 }).get(k); w.posts += nPosts(x.day); w.taps += x.etsy; w.sales += x.sales ?? 0; }
-    $("ps-weeks").innerHTML = [...weeks].map(([k, w]) => `<tr><td>${shortDay(k)}</td><td>${w.posts}</td><td>${w.taps}</td><td>${w.sales}</td><td>${w.taps ? pct(w.sales / w.taps) : "–"}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">–</td></tr>`;
+      const w = weeks.get(k) || weeks.set(k, { posts: 0, taps: 0, sales: 0, etsy: 0, shop: 0 }).get(k); w.posts += nPosts(x.day); w.taps += x.etsy; w.sales += x.sales ?? 0; w.etsy += x.salesEtsy ?? 0; w.shop += x.salesShop ?? 0; }
+    $("ps-weeks").innerHTML = [...weeks].map(([k, w]) => `<tr><td>${shortDay(k)}</td><td>${w.posts}</td><td>${w.taps}</td><td>${w.etsy}</td><td>${w.shop}</td><td>${w.taps ? pct(w.sales / w.taps) : "–"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">–</td></tr>`;
     $("bio-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : "No visits recorded yet.";
     $("bio-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
     $("bio-posts").innerHTML = d.posts.length ? d.posts.map((p) => `<tr><td>${shortDay(p.day)}</td>

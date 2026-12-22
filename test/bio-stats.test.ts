@@ -45,7 +45,7 @@ test("bio stats: finished days are summarised once, today is counted live", asyn
   // totals are the days added up: 7 (stored) + 1 (yesterday) + 4 (today)
   assert.deepEqual({ visitors: d.total.visitors, views: d.total.views, etsyClickers: d.total.etsyClickers, etsyRate: d.total.etsyRate }, { visitors: 12, views: 15, etsyClickers: 5, etsyRate: 5 / 12 });
   assert.deepEqual(d.links, [{ target: "shop", clicks: 5, people: 4 }, { target: "tiktok", clicks: 1, people: 1 }, { target: "etsy-14", clicks: 1, people: 1 }, { target: "instagram", clicks: 1, people: 1 }]);
-  assert.deepEqual(d.daily, [{ day: back(2), visitors: 7, etsy: 1, clickers: 2, sales: 3 }, { day: back(1), visitors: 1, etsy: 1, clickers: 1, sales: 1 }, { day: today, visitors: 4, etsy: 3, clickers: 3, sales: 1 }]);
+  assert.deepEqual(d.daily, [{ day: back(2), visitors: 7, etsy: 1, clickers: 2, sales: 3, salesEtsy: 3, salesShop: 0 }, { day: back(1), visitors: 1, etsy: 1, clickers: 1, sales: 1, salesEtsy: 1, salesShop: 0 }, { day: today, visitors: 4, etsy: 3, clickers: 3, sales: 1, salesEtsy: 0, salesShop: 1 }]);
   assert.deepEqual(d.sources, [{ source: "instagram", visitors: 11 }, { source: "tiktok", visitors: 1 }]);
   assert.deepEqual(d.campaigns, [{ campaign: "story", visitors: 1, etsy: 1 }]);
   assert.deepEqual(d.countries, [{ country: "JP", visitors: 7 }, { country: "AU", visitors: 4 }, { country: "?", visitors: 1 }]);

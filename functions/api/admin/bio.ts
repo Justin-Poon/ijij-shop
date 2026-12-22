@@ -120,7 +120,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
 
   // One bar per day from when tracking started (or the range start), zeros included, so gaps show as gaps.
   const daily = [];
-  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) { const s = sums.get(d) ?? EMPTY; const so = sales.get(d); daily.push({ day: d, visitors: s.visitors, etsy: s.guide, clickers: s.clickers, sales: (so?.etsy ?? 0) + (so?.shop ?? 0) }); }
+  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) { const s = sums.get(d) ?? EMPTY; const so = sales.get(d); daily.push({ day: d, visitors: s.visitors, etsy: s.guide, clickers: s.clickers, sales: (so?.etsy ?? 0) + (so?.shop ?? 0), salesEtsy: so?.etsy ?? 0, salesShop: so?.shop ?? 0 }); }
 
   const sources = [...merge(range, (s) => s.sources)].map(([source, visitors]) => ({ source, visitors })).sort((a, b) => b.visitors - a.visitors);
   const campV = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[0]]))), campG = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[1]])));
