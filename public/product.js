@@ -245,7 +245,8 @@
   // typing in the checkout. The link under the price opens it any time. The code is shown, typed into the discount box
   // and applied to the total.
   const tenoff = $("tenoff"), tenPop = $("tenoff-pop");
-  if (tenoff && tenPop && tenPop.showModal && variant !== "c") {
+  const tenOn = !!$("tenoff-open") && !$("tenoff-open").closest("[hidden]"); // the link is hidden in the page = the offer is switched off
+  if (tenoff && tenPop && tenPop.showModal && variant !== "c" && tenOn) {
     const seen = () => { try { return !!localStorage.getItem("ijij-tenoff"); } catch { return false; } };
     const mark = () => { try { localStorage.setItem("ijij-tenoff", "1"); } catch {} };
     const inCheckout = () => { const a = document.activeElement; return !!(a && a.closest && a.closest("#checkout")); };
@@ -308,7 +309,7 @@
   // The box stays hidden unless the visitor's device actually has a wallet set up.
   function mountExpress(cfg) {
     const box = $("express");
-    if (!box || variant === "c") return;
+    if (!box || variant === "c" || box.hasAttribute("data-off")) return;
     state.exElements = state.stripe.elements({ mode: "payment", amount: state.total ?? cfg.bundle.amount, currency: cfg.currency });
     const ex = state.exElements.create("expressCheckout", { buttonHeight: 48, buttonType: { applePay: "buy", googlePay: "buy" } });
     const exError = (m) => { const el = $("express-error"); if (el) el.textContent = m || ""; };
