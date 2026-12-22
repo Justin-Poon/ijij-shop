@@ -191,7 +191,7 @@
     const r = await fetch("/api/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ upgrade: state.upgrade, code: state.code }),
+      body: JSON.stringify({ upgrade: state.upgrade, code: state.code, currency: state.currency }),
     });
     if (!r.ok) throw new Error("quote");
     const q = await r.json();
@@ -200,8 +200,8 @@
     $("total").textContent = q.totalDisplay;
     $("line-discount").hidden = !q.discount;
     $("discount").textContent = q.discount ? `-${q.discountDisplay}` : "";
-    if (state.elements) state.elements.update({ amount: q.total });
-    if (state.exElements) state.exElements.update({ amount: q.total });
+    if (state.elements) state.elements.update({ amount: q.total, currency: q.currency });
+    if (state.exElements) state.exElements.update({ amount: q.total, currency: q.currency });
     return q;
   }
 
@@ -331,6 +331,7 @@
           body: JSON.stringify({
             name, email, marketing: $("marketing").checked, upgrade: state.upgrade, code: state.code,
             source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant, turnstile: state.turnstile,
+            currency: state.currency, total: state.total,
           }),
         });
         const d = await r.json();
@@ -376,6 +377,7 @@
         body: JSON.stringify({
           name, email, marketing: $("marketing").checked, upgrade: state.upgrade, code: state.code,
           source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant, turnstile: state.turnstile,
+            currency: state.currency, total: state.total,
         }),
       });
       const d = await r.json();
@@ -472,6 +474,7 @@
       }
       mountTurnstile(cfg.turnstileSiteKey);
       state.total = cfg.bundle.amount;
+      state.currency = cfg.currency;
       $("total").textContent = cfg.bundle.display;
       const start = () => mountStripe(cfg);
       if (window.Stripe) start();

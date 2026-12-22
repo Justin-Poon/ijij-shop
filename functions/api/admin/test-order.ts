@@ -16,7 +16,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const id = `test_${randomToken().slice(0, 24)}`;
   const delivery = await fulfil(env, {
-    id, email, name: "Test order", has21: false, amount: 0, currency: "usd", discount: 0, promoCode: null,
+    id, email, name: "Test order", has21: false, amount: 0, currency: "usd", amountUsd: 0, discount: 0, promoCode: null,
     marketing: false, source: "test", visitor: null, campaign: null, variant: null,
   });
   const token = delivery.downloadUrl.split("/").pop()!;

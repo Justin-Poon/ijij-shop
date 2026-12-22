@@ -3,6 +3,7 @@
 
 import type { Env } from "./env.ts";
 import { findPromotionCode, getPrice, type PromotionCode } from "./stripe.ts";
+import { CHARGE_CURRENCIES, chargeCurrencyFor, toLocal, usdRates } from "./localprice.ts";
 
 // Stripe's minimum card charge is about 50c; below that we can't take a payment.
 export const MIN_CHARGE = 50;
@@ -67,3 +68,34 @@ export async function quote(env: Env, opts: { upgrade: boolean; code?: string | 
     codeError: error,
   };
 }
+
+export interface LocalQuote extends Quote {
+  /** The same total in US cents (what the stats add up). */
+  usdTotal: number;
+}
+
+/**
+ * The quote in the currency this visitor is charged in (23 Dec): their own for the supported ones, US dollars otherwise.
+ * `want` is what the page was showing (currency + total). If it's a supported currency and the freshly worked-out total is
+ * within 3% of it, the shown total is charged, so an exchange-rate refresh between loading the page and paying can't
+ * change the price under the buyer (or make Stripe refuse a total that doesn't match the form).
+ */
+export async function quoteFor(env: Env, request: Request, opts: { upgrade: boolean; code?: string | null; want?: { currency?: unknown; total?: unknown } }, waitUntil?: (p: Promise<unknown>) => void): Promise<LocalQuote> {
+  const q = await quote(env, opts);
+  const usd: LocalQuote = { ...q, usdTotal: q.total };
+  if (q.currency.toLowerCase() !== "usd") return usd;
+  const wanted = typeof opts.want?.currency === "string" ? opts.want.currency.toUpperCase() : null;
+  if (wanted === "USD") return usd;
+  const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
+  const cur = wanted && CHARGE_CURRENCIES.has(wanted) ? wanted : chargeCurrencyFor(country);
+  if (!cur) return usd;
+  const rate = (await usdRates(waitUntil))?.[cur];
+  if (!rate || !(rate > 0)) return usd;
+  const l = toLocal(q, cur, rate);
+  const shown = Number(opts.want?.total);
+  if (wanted === cur && Number.isInteger(shown) && shown > 0 && Math.abs(shown - l.total) <= l.total * 0.03) {
+    l.total = shown; l.discount = Math.max(0, l.subtotal - shown);
+  }
+  return { ...q, ...l, usdTotal: q.total };
+}
+

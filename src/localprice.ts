@@ -40,3 +40,28 @@ export async function usdRates(waitUntil?: (p: Promise<unknown>) => void): Promi
     return null;
   }
 }
+
+// ---- Charging in the visitor's own currency (23 Dec) -----------------------------------------------------------
+// Only two-decimal currencies Stripe settles without special rules. Anyone else pays in US dollars (and sees the
+// approximate local price with "charged as US$…").
+export const CHARGE_CURRENCIES = new Set(["AUD", "CAD", "GBP", "EUR", "SGD", "NZD", "HKD", "CHF", "SEK", "NOK", "DKK", "PLN"]);
+
+/** The currency this visitor is charged in: their own when supported, otherwise null (= US dollars). */
+export const chargeCurrencyFor = (country: string | null | undefined): string | null => {
+  const c = currencyFor(country);
+  return c && CHARGE_CURRENCIES.has(c) ? c : null;
+};
+
+/** A US-cent price as a round local price in cents: whole units, e.g. US$29 at 1.54 -> A$45.00 -> 4500. */
+export const localCents = (usdCents: number, rate: number): number => Math.max(100, Math.round((usdCents / 100) * rate) * 100);
+
+export interface Money { currency: string; bundle: number; upgrade: number; subtotal: number; discount: number; total: number }
+
+/** Convert a US-dollar quote. List prices become round local prices; a discount keeps its exact proportion. */
+export function toLocal(q: Money, currency: string, rate: number): Money {
+  const bundle = localCents(q.bundle, rate), upgrade = q.upgrade > 0 ? localCents(q.upgrade, rate) : 0;
+  const subtotal = bundle + upgrade;
+  const total = q.discount > 0 && q.subtotal > 0 ? Math.round(subtotal * (q.total / q.subtotal)) : subtotal;
+  return { currency: currency.toLowerCase(), bundle, upgrade, subtotal, discount: subtotal - total, total };
+}
+

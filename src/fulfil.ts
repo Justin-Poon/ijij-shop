@@ -40,6 +40,8 @@ export interface Purchase {
   has21: boolean;
   amount: number;
   currency: string;
+  /** The order in US cents, for adding up in the stats. Null on orders from before local-currency charging. */
+  amountUsd: number | null;
   discount: number;
   promoCode: string | null;
   marketing: boolean;
@@ -63,6 +65,7 @@ export function purchaseFromIntent(pi: PaymentIntent): Purchase | null {
     has21: m.upgrade === "1",
     amount: pi.amount,
     currency: pi.currency,
+    amountUsd: m.usd_total && Number.isFinite(Number(m.usd_total)) ? Number(m.usd_total) : pi.currency.toLowerCase() === "usd" ? pi.amount : null,
     discount: Number(m.discount || 0),
     promoCode: m.promo_code || null,
     marketing: m.marketing === "1",
@@ -114,10 +117,10 @@ export function downloadUrl(env: Env, token: string) {
  */
 export async function fulfil(env: Env, p: Purchase): Promise<Delivery> {
   const inserted = await env.DB.prepare(
-    `INSERT OR IGNORE INTO orders (id, email, name, has_21, amount_total, currency, discount, promo_code, marketing, source, visitor, campaign, variant, payment_intent, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO orders (id, email, name, has_21, amount_total, currency, discount, promo_code, marketing, source, visitor, campaign, variant, payment_intent, created_at, amount_usd)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(p.id, p.email, p.name, p.has21 ? 1 : 0, p.amount, p.currency, p.discount, p.promoCode, p.marketing ? 1 : 0, p.source, p.visitor, p.campaign, p.variant, p.id, new Date().toISOString())
+    .bind(p.id, p.email, p.name, p.has21 ? 1 : 0, p.amount, p.currency, p.discount, p.promoCode, p.marketing ? 1 : 0, p.source, p.visitor, p.campaign, p.variant, p.id, new Date().toISOString(), p.amountUsd)
     .run();
 
   // Only the call that created the order creates its first token.

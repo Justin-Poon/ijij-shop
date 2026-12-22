@@ -4,7 +4,7 @@ import type { Env } from "../../src/env.ts";
 import { quote, upgradeAvailable } from "../../src/pricing.ts";
 import { formatMoney, json } from "../../src/util.ts";
 import { StripeError } from "../../src/stripe.ts";
-import { currencyFor, formatLocal, usdRates } from "../../src/localprice.ts";
+import { chargeCurrencyFor, currencyFor, formatLocal, localCents, usdRates } from "../../src/localprice.ts";
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   // The prices are the same for everyone and are kept for 5 minutes; the approximate local price is added per visitor.
@@ -28,15 +28,25 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
       };
       waitUntil(cache.put(cacheKey, new Response(JSON.stringify(base), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } })).catch(() => {}));
     }
-    // Roughly what the price is in the visitor's own money (display only; the charge is in US dollars).
+    // The visitor's own currency (23 Dec). Supported ones are really charged in it; for the rest the price is shown
+    // converted, with "charged as US$…" beside it.
     const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
-    const cur = currencyFor(country);
     let local: { currency: string; display: string; was: string | null } | null = null;
-    if (cur && base.currency.toLowerCase() === "usd") {
-      const rates = await usdRates(waitUntil);
-      const rate = rates?.[cur];
-      const wasCents = Number(env.PRICE_WAS);
-      if (rate && rate > 0) local = { currency: cur, display: formatLocal(base.bundle.amount, rate, cur), was: wasCents > base.bundle.amount ? formatLocal(wasCents, rate, cur) : null };
+    const wasCents = Number(env.PRICE_WAS);
+    if (base.currency.toLowerCase() === "usd") {
+      const charge = chargeCurrencyFor(country), cur = charge ?? currencyFor(country);
+      const rate = cur ? (await usdRates(waitUntil))?.[cur] : undefined;
+      if (cur && rate && rate > 0) {
+        if (charge) {
+          const amount = localCents(base.bundle.amount, rate);
+          const upgrade = base.upgrade.amount > 0 ? localCents(base.upgrade.amount, rate) : 0;
+          base = { ...base, currency: charge.toLowerCase(),
+            bundle: { amount, display: formatMoney(amount, charge), was: wasCents > base.bundle.amount ? formatMoney(localCents(wasCents, rate), charge) : null },
+            upgrade: { ...base.upgrade, amount: upgrade, display: formatMoney(upgrade, charge) } };
+        } else {
+          local = { currency: cur, display: formatLocal(base.bundle.amount, rate, cur), was: wasCents > base.bundle.amount ? formatLocal(wasCents, rate, cur) : null };
+        }
+      }
     }
     return json({ ...base, country, local }, 200, { "Cache-Control": "private, max-age=300" });
   } catch (err) {

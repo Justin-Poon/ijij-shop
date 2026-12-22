@@ -3,14 +3,14 @@
 // with Stripe.js. The amount is always worked out here, never taken from the browser.
 
 import type { Env } from "../../src/env.ts";
-import { quote } from "../../src/pricing.ts";
+import { quoteFor } from "../../src/pricing.ts";
 import { createPaymentIntent, StripeError } from "../../src/stripe.ts";
 import { json } from "../../src/util.ts";
 import { allowed, cleanCampaign, cleanVisitor, detectSource, normaliseSource, recordEvent, turnstileOk, cleanVariant } from "../../src/analytics.ts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   const b = (await request.json().catch(() => ({}))) as {
     name?: string;
     email?: string;
@@ -21,6 +21,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     visitor?: string;
     campaign?: string;
     variant?: string;
+    currency?: string; // what the page was showing, so the charge matches it
+    total?: number;
     turnstile?: string;
   };
   // Slow down card-testing bots: a few attempts per minute per visitor, plus a human check.
@@ -38,7 +40,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const variant = cleanVariant(b.variant);
 
   try {
-    const q = await quote(env, { upgrade: !!b.upgrade, code: b.code });
+    const q = await quoteFor(env, request, { upgrade: !!b.upgrade, code: b.code, want: { currency: b.currency, total: b.total } }, waitUntil);
     if (b.code?.trim() && q.codeError) return json({ error: q.codeError }, 400);
 
     const pi = await createPaymentIntent(env, {
@@ -55,6 +57,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         marketing: b.marketing ? "1" : "0",
         promo_code: q.code ?? "",
         discount: String(q.discount),
+        usd_total: String(q.usdTotal),
         source,
         visitor: visitor ?? "",
         campaign: campaign ?? "",
