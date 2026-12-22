@@ -5,17 +5,62 @@
   const form = $("checkout");
   const btn = $("purchase");
   // ---- Listing-image A/B test --------------------------------------------------------
-  // Each visitor is put in version A (cover only) or B (image gallery) at random, 50/50, and stays
-  // there (remembered in this browser). ?v=a / ?v=b forces a version. The version is sent with the
-  // page view and the checkout, so the shop admin can compare which one sells better.
+  // Each visitor is put in a version at random and stays there (remembered in this browser):
+  // A = cover only, B = image gallery, C = the long sales page (22 Dec). New visitors: half get C, a quarter each A and B.
+  // ?v=a / ?v=b / ?v=c forces a version. The version is sent with the page view and the checkout,
+  // so the shop admin can compare which one sells better.
   const variant = (function () {
+    const ok = (x) => x === "a" || x === "b" || x === "c";
     const forced = new URLSearchParams(location.search).get("v");
-    let v = forced === "a" || forced === "b" ? forced : null;
+    let v = ok(forced) ? forced : null;
     try { v = v || localStorage.getItem("ijij-ab"); } catch {}
-    if (v !== "a" && v !== "b") v = Math.random() < 0.5 ? "a" : "b";
+    if (!ok(v)) { const r = Math.random(); v = r < 0.5 ? "c" : r < 0.75 ? "a" : "b"; }
     try { localStorage.setItem("ijij-ab", v); } catch {}
     return v;
   })();
+  if (variant === "c") {
+    document.body.classList.add("v-c");
+    document.querySelectorAll(".vc").forEach((el) => (el.hidden = false));
+    const fonts = $("vc-fonts"); if (fonts) fonts.media = "all";
+    // Countdown that restarts: each visitor gets their own 6-hour clock, remembered on their device.
+    const SPAN = 6 * 3600 * 1000; let ends = 0;
+    try { ends = Number(localStorage.getItem("ijij-sale-ends")) || 0; } catch {}
+    const restart = () => { ends = Date.now() + SPAN; try { localStorage.setItem("ijij-sale-ends", String(ends)); } catch {} };
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      if (ends <= Date.now()) restart();
+      const s = Math.max(0, Math.floor((ends - Date.now()) / 1000));
+      const html = `<span>${pad(Math.floor(s / 3600))}h</span><span>${pad(Math.floor((s % 3600) / 60))}m</span><span>${pad(s % 60)}s</span>`;
+      const c1 = $("clock"), c2 = $("clock2");
+      if (c1) c1.innerHTML = html;
+      if (c2) { c2.innerHTML = html; c2.querySelectorAll("span").forEach((x) => (x.style.background = "var(--maroon)")); }
+    };
+    tick(); setInterval(tick, 1000);
+    // Leaving pop-up, once per visit: on a computer when the pointer leaves through the top of the page; on a phone
+    // when someone who has read past halfway scrolls quickly back up. Never while they are filling in the checkout.
+    const pop = $("pop"); let shown = false;
+    const busy = () => { const a = document.activeElement; return !!(a && a.closest && a.closest("#checkout")); };
+    const showPop = () => { if (shown || !pop || pop.open || busy() || !pop.showModal) return; shown = true; pop.showModal(); };
+    document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY <= 0) showPop(); });
+    let deepest = 0, lastY = 0, lastT = 0;
+    addEventListener("scroll", () => {
+      const y = scrollY, now = performance.now(), max = document.documentElement.scrollHeight - innerHeight;
+      deepest = Math.max(deepest, y / Math.max(1, max));
+      if (deepest > 0.5 && lastY - y > 500 && now - lastT < 400) showPop();
+      if (now - lastT > 350) { lastY = y; lastT = now; }
+    }, { passive: true });
+    // The real review carousel sits under "What people said about my last guide"; the three short quotes there are
+    // only a stand-in until the reviews have loaded.
+    const rv = $("reviews"), quotes = document.querySelector("#vc-bottom .quotes");
+    if (rv && quotes) {
+      rv.querySelector("hr")?.remove(); quotes.before(rv);
+      new MutationObserver(() => { if (!rv.hidden) quotes.hidden = true; }).observe(rv, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    if (pop) {
+      $("pop-x").addEventListener("click", () => pop.close());
+      pop.addEventListener("click", (e) => { if (e.target === pop || (e.target.closest && e.target.closest("a"))) pop.close(); });
+    }
+  }
   if (variant === "b") {
     document.body.classList.add("v-b");
     const g = $("gallery"), track = $("g-track"), dots = $("g-dots");
@@ -260,6 +305,8 @@
     .then(async (cfg) => {
       setPrice("bundle", cfg.bundle.display);
       // A crossed-out "was" price before the real one, when the shop has one set.
+      // Version C has its own crossed-out prices in the page: fill them in, or hide them when there's no "was" price.
+      document.querySelectorAll("[data-was]").forEach((el) => { if (cfg.bundle.was) el.textContent = cfg.bundle.was; else el.hidden = true; });
       if (cfg.bundle.was) document.querySelectorAll('.price[data-price="bundle"]').forEach((el) => {
         const s = document.createElement("s"); s.className = "was"; s.textContent = cfg.bundle.was;
         el.prepend(s, " ");

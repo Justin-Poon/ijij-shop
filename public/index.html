@@ -15,9 +15,121 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/vc.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" id="vc-fonts">
 <script src="https://js.stripe.com/v3/" defer></script>
 </head>
 <body>
+<!-- Version C of the A/B test (long sales page). Hidden unless product.js picks C; ?v=c forces it. -->
+<div class="vc" id="vc-top" hidden>
+
+
+<div class="sale"><span>Launch price <b data-price="bundle">$30</b> <s data-was style="opacity:.7">$45</s> · ends in</span><span class="clock" id="clock" aria-live="off"><span>05h</span><span>59m</span><span>59s</span></span></div>
+
+<section class="hero"><div class="in">
+  <div class="who"><img src="/brand/profile.svg" alt="" width="44" height="44"><span>itsjustinjapan</span></div>
+  <h1>Plan your Japan trip in <em>one evening</em>, not weeks</h1>
+  <p>My 2027 Japan guide and a ready-made 14-day plan: what to book ahead, which cards to get, where to stay and how to split your days.</p>
+  <img class="cover" src="/cover.webp" alt="The cover of itsjustinjapan's guide to Japan, 2027 edition" width="900" height="1273">
+  <a class="btn" href="#offer">Get the guide · <s class="was" data-was style="color:inherit;opacity:.7">$45</s> <span data-price="bundle">$30</span></a>
+  <p class="small soft" style="text-align:center">Instant download · PDF guide + Canva planner · 7-day money back</p>
+  <div class="proof"><span><b>5,000+</b> people bought my last guide</span><span><b>10</b> trips back since 2015</span></div>
+  <a href="#inside" style="text-align:center">See what's inside first ↓</a>
+</div></section>
+
+<section class="tint"><div class="in">
+  <h2>Planning Japan with <em>40 tabs</em> open?</h2>
+  <p>I get it, we've all been there. These are the things that trip people up, and what the guide does about each one.</p>
+  <div class="pains">
+    <div><p><b>Too much advice, and it all disagrees</b><span class="soft">One plan from one person who's done the trip ten times, in the order you'll need it.</span></p></div>
+    <div><p><b>Finding out too late that something needed booking</b><span class="soft">A list of what to book before you fly, and how far ahead.</span></p></div>
+    <div><p><b>Wasting money you didn't need to spend</b><span class="soft">Which cards and ATMs to use, how tax-free shopping works now, and the ways I save.</span></p></div>
+    <div><p><b>Losing whole days to bad routing</b><span class="soft">How many days each city needs, plus a 14-day route you can follow as it is.</span></p></div>
+    <div><p><b>Worrying about getting it wrong</b><span class="soft">Trains, onsen, tattoos, tipping, toilets: the everyday stuff, explained plainly.</span></p></div>
+    <div><p><b>Advice that's two years out of date</b><span class="soft">This is the 2027 edition. I last checked prices and ratings in November 2026.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div><p><b>You pay once</b><span class="soft">Through Stripe, the same checkout the big stores use. Apple Pay and Google Pay work too.</span></p></div>
+    <div><p><b>It lands in your inbox</b><span class="soft">A download link for the PDF guide and a link to the Canva planner, the moment you pay. Both are on the thank-you page too.</span></p></div>
+    <div><p><b>You read it on your phone</b><span class="soft">That's how I'd use it in Japan. A free Canva account is all you need for the planner.</span></p></div>
+  </div>
+  <p><b>Nothing ships, and there's no account to make.</b></p>
+</div></section>
+
+<section class="tint"><div class="in">
+  <h2>The stuff you're <em>googling</em> right now</h2>
+  <p>Each of these has its own page in the guide, with what I'd do and why.</p>
+  <div class="qa">
+    <div><span>Which eSIM, and when do I set it up?</span><span>p. 12</span></div>
+    <div><span>What do I need to book before I go?</span><span>p. 17</span></div>
+    <div><span>Cash or card? Which ATMs work?</span><span>p. 22</span></div>
+    <div><span>How does tax-free shopping work now?</span><span>p. 24</span></div>
+    <div><span>Which IC card do I get?</span><span>p. 38</span></div>
+    <div><span>What do I do with my suitcase between cities?</span><span>p. 44</span></div>
+    <div><span>Can I use an onsen with tattoos?</span><span>p. 55</span></div>
+    <div><span>How many days in each city?</span><span>p. 87</span></div>
+  </div>
+</div></section>
+
+<section id="inside"><div class="in">
+  <h2>Look inside</h2>
+  <p>Six real pages, exactly as they open on your phone. Nothing blurred. Swipe across.</p>
+  <div class="rail" tabindex="0" aria-label="Real pages from the guide">
+    <figure><img src="/inside/page-2.webp" alt="Page 2 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 2 · The contents page</figcaption></figure>
+    <figure><img src="/inside/page-17.webp" alt="Page 17 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 17 · What to book before you go, and how hard each one is to get</figcaption></figure>
+    <figure><img src="/inside/page-38.webp" alt="Page 38 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 38 · IC cards, explained from scratch</figcaption></figure>
+    <figure><img src="/inside/page-55.webp" alt="Page 55 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 55 · Onsen and tattoos: how to bathe like a local</figcaption></figure>
+    <figure><img src="/inside/page-62.webp" alt="Page 62 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 62 · Eating like a local: how ordering works</figcaption></figure>
+    <figure><img src="/inside/page-70.webp" alt="Page 70 of the guide" loading="lazy" width="868" height="1228"><figcaption>p. 70 · Tokyo, neighbourhood by neighbourhood</figcaption></figure>
+  </div>
+  <a class="btn line" href="#offer">I want it. Show me the price ↓</a>
+</div></section>
+
+<section class="tint"><div class="in">
+  <h2>What's inside</h2>
+  <p>Eight parts, in the order your trip happens.</p>
+  <div class="parts">
+    <div class="part"><b>Before you go</b><span>Entry, when to go, eSIMs, the apps I use, what to book ahead · p. 4</span></div>
+    <div class="part"><b>Money and shopping</b><span>Cash and cards, tax-free, what's worth buying, what to pack · p. 22</span></div>
+    <div class="part"><b>Getting around</b><span>IC cards, trains, arriving, luggage forwarding, taxis · p. 38</span></div>
+    <div class="part"><b>Where to stay</b><span>Hotels, ryokan and capsules, and beating jetlag · p. 49</span></div>
+    <div class="part"><b>Etiquette and everyday life</b><span>Onsen, ryokan, toilets, the things nobody tells you · p. 53</span></div>
+    <div class="part"><b>Eating and drinking</b><span>Eating like a local, konbini picks, dietary needs, phrases · p. 62</span></div>
+    <div class="part"><b>Where to go</b><span>Tokyo, Hakone, Kyoto, Osaka, Nara, Kamakura and beyond · p. 70</span></div>
+    <div class="part"><b>Practical stuff</b><span>Staying safe, common mistakes, how to split your days · p. 85</span></div>
+  </div>
+  <p class="soft">Plus my <b style="color:var(--ink)">14-day planner</b> in Canva: an actual itinerary you can follow as it is, or change to suit your trip.</p>
+</div></section>
+
+<section class="deep"><div class="in">
+  <div class="stats">
+    <div><b>92</b><span>pages</span></div>
+    <div><b>14</b><span>days planned for you</span></div>
+    <div><b>6</b><span>cities, plus beyond the usual route</span></div>
+    <div><b>2015</b><span>my first trip. I've been back 10 times</span></div>
+  </div>
+</div></section>
+
+<section id="offer"><div class="in">
+  <h2>Get the <em>guide</em></h2>
+  <div class="offer open">
+    <div class="top"><img src="/cover.webp" alt="" width="900" height="1273"><div><b>2027 Travel Guide + 14-Day Planner</b><p class="small soft">Digital download: a 92-page PDF guide plus Canva template links.</p></div></div>
+    <ul class="ticks">
+      <li>92 pages, from landing to getting home</li>
+      <li>My 14-day plan, ready to follow or change</li>
+      <li>Kept up to date. Download it again and you get the newest one</li>
+      <li>Phone, tablet or printed, straight away</li>
+      <li>7-day money back if it isn't for you</li>
+    </ul>
+    <div class="price"><s class="was" data-was>$45</s><span data-price="bundle">$30</span> <span class="small soft" style="font-weight:400">USD</span></div>
+    <p class="guar"><b>My 7-day promise.</b> Read it for a week. If it doesn't make planning easier, email me and I'll refund you.</p>
+  </div>
+</div></section>
+</div>
 <div class="store">
 
   <!-- Creator card: a compact row on top (phones and desktop) -->
@@ -180,12 +292,64 @@
         <p>Yes, and that's how I'd use it in Japan. The guide is a PDF that works on any phone, tablet or computer, and the planner opens in the Canva app.</p>
       </details>
 
+      <details class="vc-only">
+        <summary>What if it's not for me?</summary>
+        <p>Read it for a week. If it doesn't make planning your trip easier, email <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> within 7 days and I'll refund you.</p>
+      </details>
+
       <details>
         <summary>What if something goes wrong?</summary>
         <p>Email <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> and I'll sort it out. It's just me on the other end, so you'll get a real reply. The <a href="/policies#refunds">refund policy</a> has the details.</p>
       </details>
     </section>
   </main>
+</div>
+
+<div class="vc" id="vc-bottom" hidden>
+
+
+<section class="tint"><div class="in">
+  <h2>What people said about my <em>last</em> guide</h2>
+  <div class="quotes">
+    <blockquote><div class="stars" aria-label="5 stars">★★★★★</div><p>"Made my Japan trip planning 100x easier"</p><footer>Helen</footer></blockquote>
+    <blockquote><div class="stars" aria-label="5 stars">★★★★★</div><p>"Allowed me to deviate because there were so many alternative suggestions"</p><footer>Saul</footer></blockquote>
+    <blockquote><div class="stars" aria-label="5 stars">★★★★★</div><p>"Really love having this as a starting point"</p><footer>Karina S.</footer></blockquote>
+  </div>
+  <p class="soft">These are from the previous guide, which 5,000+ people bought. I rewrote this one from scratch, and honestly it's a lot better.</p>
+</div></section>
+
+<section><div class="in">
+  <img class="about-pic" src="/brand/profile.svg" alt="The itsjustinjapan profile picture" width="110" height="110">
+  <h2>Hi, I'm Justin</h2>
+  <p>I'm the person behind @itsjustinjapan. I'm Australian, my partner is Japanese (born and raised), and I've been going back and forth since 2015.</p>
+  <p>I love skiing, driving around Mt Fuji and really good sashimi. For me, eating is half the fun of Japan.</p>
+  <p>I wrote this over a lot of late nights and weekends, like I'd write it for a friend: the essentials, plus the places I'd send you myself. It's just me on the other end of the email, too.</p>
+  <p class="sig">Justin</p>
+</div></section>
+
+
+
+<section class="deep"><div class="in" style="text-align:center">
+  <h2>Ready when <em>you</em> are</h2>
+  <p class="soft">92 pages and my 14-day plan, in your inbox the moment you pay.</p>
+  <a class="btn" href="#offer" style="background:var(--gold);color:#22140a">Get my copy · <span data-price="bundle">$30</span></a>
+  <p class="small soft">7-day money back. Questions first? Write to me at hello@itsjustinjapan.com. I answer every one.</p>
+</div></section>
+
+<div class="bar"><div><span><s class="was" data-was>$45</s> <span data-price="bundle">$30</span></span><a class="btn" href="#offer">Get the guide</a></div></div>
+
+<dialog id="pop" aria-labelledby="pop-h">
+  <button class="x" type="button" id="pop-x" aria-label="Close">×</button>
+  <form method="dialog">
+    <h2 id="pop-h">Before you <em style="color:var(--maroon)">go</em></h2>
+    <p>The launch price is still on.</p>
+    <div class="price" style="align-self:center"><s class="was" data-was>$45</s><span data-price="bundle">$30</span></div>
+    <span class="clock" id="clock2" style="align-self:center;color:var(--maroon-ink)"></span>
+    <a class="btn" href="#offer">Get my copy for <span data-price="bundle">$30</span></a>
+    <p class="small soft">7-day money back · <a href="#inside" id="pop-in">or take a look inside first</a></p>
+  </form>
+</dialog>
+
 </div>
 
 <footer>

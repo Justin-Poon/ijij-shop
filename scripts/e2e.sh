@@ -143,6 +143,11 @@ curl -sf -X POST "$MOCKURL/__succeed/$PI3" >/dev/null
 curl -sf "$SITE/api/order?payment_intent=$PI3&payment_intent_client_secret=$SECRET3" >/dev/null
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/admin/stats")
 [[ "$CODE" == 401 ]] && pass "stats need the admin token" || fail "stats auth $CODE"
+# Version C of the A/B test is recorded like A and B.
+curl -sf -X POST "$SITE/api/track" -H 'Content-Type: application/json' -d '{"source":"e2e","visitor":"vcvisitor00000000000000000000001","variant":"c"}' >/dev/null
+VC=$(npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --command "SELECT COUNT(*) AS n FROM events WHERE variant='c'" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
+[[ "$VC" == "1" ]] && pass "version C page views are recorded" || fail "version C events: $VC"
+curl -sf "$SITE/" | grep -q 'id="vc-top" hidden' && pass "version C blocks ship hidden by default" || fail "vc-top missing or not hidden"
 # Bio link stats: seed two visits yesterday and one today straight into the local database, then read the stats twice.
 YDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date(Date.now()-864e5)))')
 TDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date()))')

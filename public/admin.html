@@ -206,8 +206,8 @@
       </table></div>
     </div>
     <div class="card">
-      <h3>A/B test: listing images</h3>
-      <p class="hint">Half of shop visitors see A (the cover only), half see B (the swipeable listing images). Preview with <code>?v=a</code> or <code>?v=b</code>. Wait for roughly 30+ orders before picking a winner.</p>
+      <h3>A/B test: shop page</h3>
+      <p class="hint">New visitors: half see C (the long sales page, from 22 Dec), a quarter see A (the cover only) and a quarter see B (the swipeable listing images). Preview with <code>?v=a</code>, <code>?v=b</code> or <code>?v=c</code>. Wait for roughly 30+ orders before picking a winner.</p>
       <div class="wrap"><table>
         <thead><tr><th>Version</th><th>Visitors</th><th class="hide-m">Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th></tr></thead>
         <tbody id="ab-rows"></tbody>
@@ -325,7 +325,7 @@
         <td>${pct(s.conversion)}${s.conversion ? `<span class="bar" style="width:${Math.round(60 * s.conversion / maxRate)}px"></span>` : ""}</td>
         <td>${money(s.revenue)}</td><td class="hide-m">${pct(s.upgradeRate)}</td></tr>`).join("") +
       `<tr class="total"><td>Total</td><td>${t.visitors}</td><td class="hide-m">${t.checkouts}</td><td>${t.orders}</td><td>${pct(t.conversion)}</td><td>${money(t.revenue)}</td><td class="hide-m">${pct(t.upgradeRate)}</td></tr>`;
-    const AB = { a: "A · cover", b: "B · gallery" };
+    const AB = { a: "A · cover", b: "B · gallery", c: "C · long sales page" };
     $("ab-rows").innerHTML = (d.ab || []).map((r) => `<tr><td>${AB[r.variant]}</td><td>${r.visitors}</td><td class="hide-m">${r.checkouts}</td><td>${r.orders}</td><td>${pct(r.conversion)}</td><td>${money(r.revenue)}</td></tr>`).join("");
     const max = Math.max(1, ...d.daily.map((x) => x.visitors));
     $("chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} sessions" style="height:${Math.round((x.visitors / max) * 100)}%"></div>`).join("");

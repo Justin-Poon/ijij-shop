@@ -17,4 +17,4 @@ Background options (blurred Japanese photos, Unsplash): shoji = De An Sun, tatam
 
 Previews blur page body text below each page heading (src/*-b.png, Gaussian 7px) so the listing shows layout, not content. No eyebrow labels above titles.
 
-A/B test is LIVE: half of visitors see A (cover only), half B (gallery of these images), remembered per browser; ?v=a / ?v=b forces one. Results: shop admin → Shop → "A/B test: listing images".
+A/B test is LIVE: new visitors get C (the long sales page, 22 Dec) half the time, A (cover only) or B (gallery of these images) a quarter each, remembered per browser; ?v=a / ?v=b / ?v=c forces one. Results: shop admin → Shop → "A/B test: listing images".

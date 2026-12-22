@@ -140,7 +140,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     `SELECT variant, COUNT(*) AS orders, SUM(amount_total) AS revenue
        FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ? AND variant IS NOT NULL GROUP BY variant`,
   ).bind(sinceIso, untilIso).all<{ variant: string; orders: number; revenue: number }>();
-  const ab = ["a", "b"].map((v) => {
+  const ab = ["a", "b", "c"].map((v) => {
     const e = abEv.results.find((r) => r.variant === v), o = abOrd.results.find((r) => r.variant === v);
     const visitors = e?.visitors ?? 0, orders = o?.orders ?? 0;
     return { variant: v, visitors, checkouts: e?.checkouts ?? 0, orders, revenue: o?.revenue ?? 0, conversion: visitors ? orders / visitors : null };
