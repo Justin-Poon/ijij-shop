@@ -315,7 +315,7 @@
     bioDays = Math.min(365, Math.round((Date.parse(d.today) - Date.parse(d.since)) / 86400000) + 1);
     etsyOverview(d);
     const t = d.total, pv = d.previous || {};
-    const GOAL_ORDERS = 2, PRICE = 2900, GOAL_DAY = GOAL_ORDERS * PRICE; // 2 guides a day at $29
+    const GOAL_ORDERS = 2, PRICE = 1900, GOAL_DAY = GOAL_ORDERS * PRICE; // 2 guides a day at $19
     const nDays = d.daily.length || 1;
     // Goal card: today, this period, days the goal was hit.
     const td = d.daily.find((x) => x.day === d.today) || { orders: 0, revenue: 0 };

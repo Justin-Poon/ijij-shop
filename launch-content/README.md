@@ -1,4 +1,4 @@
-# Launch content (new $29 guide)
+# Launch content (new $19 guide)
 
 Same look as listing-images/ (blurred shoji background, Instrument Serif + Outfit, blurred page body text).
 Assets (fonts, shoji.jpg, page previews) live in ../listing-images/src; `src/gen.py` writes the HTML, `src/shotall.cjs` renders.

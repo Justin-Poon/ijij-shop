@@ -1,4 +1,4 @@
-# Listing images (new $29 guide, launch)
+# Listing images (new $19 guide, launch)
 
 Premium set for the shop / Etsy listing, to A/B test against the current images. 2000×1500 (4:3).
 Look (v2, after Justin found v1 cluttered): **restraint**. A real photographed plaster wall with leaf shadows (Unsplash, Sergey Kotenev),
