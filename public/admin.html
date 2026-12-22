@@ -228,10 +228,10 @@
       <h3>Traffic from each post</h3>
       <p class="hint">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see guide taps per 1,000 views.</p>
       <div class="wrap"><table class="posts">
-        <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped the guide</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Guide taps / 1k views</th><th></th></tr></thead>
+        <thead><tr><th>Posted</th><th>Post</th><th>Extra visitors</th><th>Tapped the guide</th><th>Sales</th><th>Bio visitors</th><th>Usual</th><th>Views</th><th>Guide taps / 1k views</th><th></th></tr></thead>
         <tbody id="bio-posts"></tbody>
       </table></div>
-      <p class="muted" style="margin-top:8px">Bio visitors and guide taps count the day it went out plus the next 2 days. <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
+      <p class="muted" style="margin-top:8px">Bio visitors, guide taps and sales count the day it went out plus the next 2 days. <b>Sales</b> are Etsy orders plus orders on this shop over those days, whatever led to them (<span id="etsy-through"></span>). <b>Usual</b> is what a normal stretch that long looks like (from up to 7 days before); it needs 3 days of tracking first, so early posts show –.</p>
       <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Add a post by hand (e.g. a TikTok-only post)</summary>
       <form id="bio-add" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
         <input type="date" id="bio-day" required class="fld">
@@ -425,28 +425,31 @@
     const mins = d.countedAt ? Math.max(0, Math.round((Date.now() - Date.parse(d.countedAt)) / 60000)) : 0;
     $("bio-since").innerHTML = `Tracking since ${shortDay(d.trackingSince)}. Counted ${mins < 1 ? "just now" : mins + " min ago"}. <a href="#" id="bio-fresh">Refresh now</a>`;
     $("bio-fresh").onclick = (e) => { e.preventDefault(); e.target.textContent = "Counting…"; loadBio(true); };
+    const et = $("etsy-through"); if (et) et.textContent = d.etsyThrough ? `Etsy sales loaded up to ${shortDay(d.etsyThrough)}` : "no Etsy sales loaded yet";
     const tapsAll = d.links.reduce((n, l) => n + l.clicks, 0);
     $("bio-tiles").innerHTML = [
       ["Bio visitors", t.visitors, delta(t.visitors, pv.visitors, pv.hasData)],
       ["Tapped the guide", t.etsyClickers, delta(t.etsyClickers, pv.etsyClickers, pv.hasData)],
       ["Guide tap rate", pct(t.etsyRate), `<div class="d">of bio visitors</div>`],
+      ["Guide sales", t.sales ? t.sales.all : "–", t.sales ? `<div class="d">Etsy ${t.sales.etsy} · shop ${t.sales.shop}</div>` : ""],
+      ["Sales per guide tap", t.salesPerTap == null ? "–" : pct(t.salesPerTap), `<div class="d">sales ÷ people who tapped the guide</div>`],
       ["All link taps", tapsAll, `<div class="d">every link on the page</div>`],
     ].map(([k, v, dd]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${dd}</div>`).join("");
     const postsOn = {};
     d.posts.forEach((p) => (postsOn[p.day] = [...(postsOn[p.day] || []), p.title]));
     const max = Math.max(1, ...d.daily.map((x) => x.visitors));
     $("bio-ymax").textContent = max;
-    $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped a planner${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
+    $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped the guide, ${x.sales ?? 0} sale${x.sales === 1 ? "" : "s"}${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
         <span style="position:absolute;left:0;right:0;bottom:0;height:${x.visitors ? Math.round((x.etsy / x.visitors) * 100) : 0}%;background:var(--s2);border-radius:0"></span>
         ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--ink)">▲</span>` : ""}</div>`).join("");
     $("bio-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : "No visits recorded yet.";
     $("bio-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
     $("bio-posts").innerHTML = d.posts.length ? d.posts.map((p) => `<tr><td>${shortDay(p.day)}</td>
         <td style="white-space:normal;min-width:180px">${esc(p.title)} <span class="muted"><span class="mob">${shortDay(p.day)} · </span>${p.platform === "tiktok" ? "TikTok" : "IG"}${p.days < 3 ? ` · ${p.days} day${p.days > 1 ? "s" : ""} so far` : ""}</span></td>
-        <td>${p.extra == null ? "–" : `<b>+${p.extra}</b>`}</td><td>${p.etsy}</td><td>${p.visitors}</td><td>${p.baseline ?? "–"}</td>
+        <td>${p.extra == null ? "–" : `<b>+${p.extra}</b>`}</td><td>${p.etsy}</td><td>${p.sales ?? "–"}</td><td>${p.visitors}</td><td>${p.baseline ?? "–"}</td>
         <td><input class="views" type="number" min="0" data-views="${p.id}" value="${p.views ?? ""}" placeholder="–"></td><td>${p.etsyPer1k ?? "–"}</td>
         <td><button data-del="${p.id}" title="Remove" style="border:0;background:none;color:var(--muted);cursor:pointer">✕</button></td></tr>`).join("")
-      : `<tr><td colspan="9" class="muted">Mark a post as posted in IJIJ Studio (or add one by hand below) to see how much traffic it drove.</td></tr>`;
+      : `<tr><td colspan="10" class="muted">Mark a post as posted in IJIJ Studio (or add one by hand below) to see how much traffic it drove.</td></tr>`;
     $("bio-links").innerHTML = d.links.map((l) => `<tr><td>${esc(LINK_NAMES[l.target] || l.target)}</td><td>${l.people}</td><td>${l.clicks}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No taps yet.</td></tr>`;
     $("bio-src").innerHTML = d.sources.map((x) => `<tr><td>${esc(label(x.source))}</td><td>${x.visitors}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">–</td></tr>`;
     $("bio-camp").innerHTML = d.campaigns.map((x) => `<tr><td>${esc(x.campaign)}</td><td>${x.visitors}</td><td>${x.etsy}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">None yet.</td></tr>`;

@@ -92,6 +92,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
     await save.catch((err) => console.error("bio_daily save failed", err));
   }
 
+  // Sales per day, next to the visits (22 Dec): Etsy day totals (table etsy_daily, from Justin's CSV export) plus this
+  // shop's own orders, by Melbourne day. Two small reads.
+  const sales = new Map<string, { etsy: number; shop: number }>();
+  const sale = (d: string) => sales.get(d) ?? sales.set(d, { etsy: 0, shop: 0 }).get(d)!;
+  const etsyRows = await q<{ day: string; orders: number }>(`SELECT day, orders FROM etsy_daily WHERE day >= ?`, earliest).catch(() => []);
+  for (const r of etsyRows) sale(r.day).etsy += r.orders;
+  const shopRows = await q<{ created_at: string }>(
+    `SELECT created_at FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ?`, `${addDays(earliest, -1)}T00:00:00.000Z`).catch(() => []);
+  for (const r of shopRows) { const d = melbourneDay(new Date(r.created_at)); if (d >= earliest) sale(d).shop += 1; }
+  const [etsyLast] = await q<{ day: string | null }>(`SELECT MAX(day) AS day FROM etsy_daily`).catch(() => [{ day: null }]);
+  const sold = (a: string, b: string) => { let etsy = 0, shop = 0; for (const [d, s] of sales) if (d >= a && d <= b) { etsy += s.etsy; shop += s.shop; } return { etsy, shop, all: etsy + shop }; };
+
   const EMPTY: DaySum = { views: 0, visitors: 0, clickers: 0, guide: 0, links: {}, sources: {}, campaigns: {}, countries: {} };
   const span = (a: string, b: string) => { const out: DaySum[] = []; for (let d = a < firstDay ? firstDay : a; d <= b && d <= today; d = addDays(d, 1)) out.push(sums.get(d) ?? EMPTY); return out; };
   const add = (list: DaySum[], pick: (s: DaySum) => number) => list.reduce((n, s) => n + pick(s), 0);
@@ -108,7 +120,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
 
   // One bar per day from when tracking started (or the range start), zeros included, so gaps show as gaps.
   const daily = [];
-  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) { const s = sums.get(d) ?? EMPTY; daily.push({ day: d, visitors: s.visitors, etsy: s.guide, clickers: s.clickers }); }
+  for (let d = since < firstDay ? firstDay : since; d <= today; d = addDays(d, 1)) { const s = sums.get(d) ?? EMPTY; const so = sales.get(d); daily.push({ day: d, visitors: s.visitors, etsy: s.guide, clickers: s.clickers, sales: (so?.etsy ?? 0) + (so?.shop ?? 0) }); }
 
   const sources = [...merge(range, (s) => s.sources)].map(([source, visitors]) => ({ source, visitors })).sort((a, b) => b.visitors - a.visitors);
   const campV = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[0]]))), campG = merge(range, (s) => Object.fromEntries(Object.entries(s.campaigns).map(([k, v]) => [k, v[1]])));
@@ -132,14 +144,16 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
       baseline = Math.round((usual.visitors / history) * len);
       extra = Math.max(0, after.visitors - baseline);
     }
-    postStats.push({ ...p, visitors: after.visitors, etsy: after.etsy, days: len, baseline, extra,
+    postStats.push({ ...p, visitors: after.visitors, etsy: after.etsy, sales: sold(p.day, end).all, days: len, baseline, extra,
       etsyPer1k: p.views ? Math.round((after.etsy / p.views) * 10000) / 10 : null });
   }
 
   const etsy = links.filter((l) => isGuide(l.target)).reduce((n, l) => n + l.people, 0);
   const out = {
-    total: { visitors: tot.visitors, views: tot.views, etsyClickers: etsy, etsyRate: tot.visitors ? etsy / tot.visitors : null },
-    previous: { visitors: prev.visitors, etsyClickers: prev.etsy, hasData: prevUntil >= firstDay },
+    total: { visitors: tot.visitors, views: tot.views, etsyClickers: etsy, etsyRate: tot.visitors ? etsy / tot.visitors : null,
+      sales: sold(since < firstDay ? firstDay : since, today), salesPerTap: etsy ? sold(since < firstDay ? firstDay : since, today).all / etsy : null },
+    previous: { visitors: prev.visitors, etsyClickers: prev.etsy, sales: sold(prevSince, prevUntil).all, hasData: prevUntil >= firstDay },
+    etsyThrough: etsyLast?.day ?? null,
     trackingSince: firstDay,
     countedAt: new Date().toISOString(),
     links, daily, sources, campaigns, countries, posts: postStats,

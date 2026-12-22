@@ -25,6 +25,9 @@ test("bio stats: finished days are summarised once, today is counted live", asyn
       seen.push({ sql, args });
       if (/MIN\(day\)/.test(sql)) return { results: [{ day: back(2) }] };
       if (/FROM bio_posts/.test(sql)) return { results: [{ id: 1, day: today, title: "A post", platform: "instagram", views: 1000, studio_id: null }] };
+      if (/MAX\(day\) AS day FROM etsy_daily/.test(sql)) return { results: [{ day: back(1) }] };
+      if (/FROM etsy_daily/.test(sql)) return { results: [{ day: back(2), orders: 3 }, { day: back(1), orders: 1 }] };
+      if (/FROM orders/.test(sql)) return { results: [{ created_at: new Date().toISOString() }] };
       if (/FROM bio_daily/.test(sql)) return { results: [...stored].map(([day, summary]) => ({ day, summary })) };
       return { results: events.filter((e) => e.day >= (args[0] as string)) };
     } }) }),
@@ -40,13 +43,20 @@ test("bio stats: finished days are summarised once, today is counted live", asyn
   assert.ok(stored.has(back(1)) && !stored.has(today)); // yesterday saved, today never saved
   assert.deepEqual(JSON.parse(stored.get(back(1))!), { views: 1, visitors: 1, clickers: 1, guide: 1, links: { shop: [1, 1] }, sources: { instagram: 1 }, campaigns: {}, countries: { AU: 1 } });
   // totals are the days added up: 7 (stored) + 1 (yesterday) + 4 (today)
-  assert.deepEqual(d.total, { visitors: 12, views: 15, etsyClickers: 5, etsyRate: 5 / 12 });
+  assert.deepEqual({ visitors: d.total.visitors, views: d.total.views, etsyClickers: d.total.etsyClickers, etsyRate: d.total.etsyRate }, { visitors: 12, views: 15, etsyClickers: 5, etsyRate: 5 / 12 });
   assert.deepEqual(d.links, [{ target: "shop", clicks: 5, people: 4 }, { target: "tiktok", clicks: 1, people: 1 }, { target: "etsy-14", clicks: 1, people: 1 }, { target: "instagram", clicks: 1, people: 1 }]);
   assert.deepEqual(d.daily, [{ day: back(2), visitors: 7, etsy: 1, clickers: 2 }, { day: back(1), visitors: 1, etsy: 1, clickers: 1 }, { day: today, visitors: 4, etsy: 3, clickers: 3 }]);
   assert.deepEqual(d.sources, [{ source: "instagram", visitors: 11 }, { source: "tiktok", visitors: 1 }]);
   assert.deepEqual(d.campaigns, [{ campaign: "story", visitors: 1, etsy: 1 }]);
   assert.deepEqual(d.countries, [{ country: "JP", visitors: 7 }, { country: "AU", visitors: 4 }, { country: "?", visitors: 1 }]);
   assert.equal(d.posts[0].visitors, 4); assert.equal(d.posts[0].etsy, 3); assert.equal(d.posts[0].etsyPer1k, 3);
+
+  // Sales: Etsy day totals plus this shop's orders, by day, in the range and in each post's window.
+  assert.deepEqual(d.total.sales, { etsy: 4, shop: 1, all: 5 });
+  assert.equal(d.total.salesPerTap, 1);
+  assert.deepEqual(d.daily.map((x: any) => x.sales), [3, 1, 1]);
+  assert.equal(d.posts[0].sales, 1);
+  assert.equal(d.etsyThrough, back(1));
 
   // A second load the same day: yesterday is now stored, so only today's visits are read.
   seen.length = 0;
