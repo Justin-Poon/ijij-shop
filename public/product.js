@@ -324,6 +324,12 @@
         const s = document.createElement("s"); s.className = "was"; s.textContent = cfg.bundle.was;
         el.prepend(s, " ");
       });
+      // Outside the US, say it's US dollars and roughly what that is in the visitor's own money.
+      if (cfg.local || (cfg.country && cfg.country !== "US")) document.querySelectorAll('.price[data-price="bundle"]').forEach((el) => {
+        const n = document.createElement("span"); n.className = "local";
+        n.textContent = cfg.local ? `US dollars · about ${cfg.local.display}` : "US dollars";
+        el.append(" ", n);
+      });
       setPrice("upgrade", cfg.upgrade.display);
       if (cfg.upgrade.available === false) {
         document.querySelector(".bump").hidden = true;

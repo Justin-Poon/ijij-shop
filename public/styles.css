@@ -90,6 +90,7 @@ body.v-b .cover-wrap { display: none; }
 .rating b { color: var(--ink); }
 .rating-stars { color: #c8891f; letter-spacing: 1px; }
 body.v-c .product > .rating { display: none; }
+.price .local { font-size: .9rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .price .was { font-weight: 500; opacity: .55; margin-right: .15em; text-decoration-thickness: 2px; }
 @media (min-width: 900px) { .title { font-size: 1.9rem; } }
 

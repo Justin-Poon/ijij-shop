@@ -4,18 +4,20 @@ import type { Env } from "../../src/env.ts";
 import { quote, upgradeAvailable } from "../../src/pricing.ts";
 import { formatMoney, json } from "../../src/util.ts";
 import { StripeError } from "../../src/stripe.ts";
+import { currencyFor, formatLocal, usdRates } from "../../src/localprice.ts";
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
-  // The cache is only a speed-up: if it's unavailable, go straight to Stripe.
+  // The prices are the same for everyone and are kept for 5 minutes; the approximate local price is added per visitor.
   const cache = (caches as unknown as { default: Cache }).default;
-  const cacheKey = new Request(new URL("/api/config", request.url).toString());
-  const hit = await cache.match(cacheKey).catch(() => undefined);
-  if (hit) return hit;
-
+  const cacheKey = new Request(new URL("/api/config-base", request.url).toString());
   try {
-    const q = await quote(env, { upgrade: true });
-    const res = json(
-      {
+    type Base = { publishableKey: string; turnstileSiteKey: string | null; currency: string; bundle: { amount: number; display: string; was: string | null }; upgrade: { amount: number; display: string; available: boolean } };
+    let base: Base | null = null;
+    const hit = await cache.match(cacheKey).catch(() => undefined);
+    if (hit) base = (await hit.json()) as Base;
+    if (!base) {
+      const q = await quote(env, { upgrade: true });
+      base = {
         publishableKey: env.STRIPE_PUBLISHABLE_KEY,
         // Only show the bot check once the server can verify it (secret set).
         turnstileSiteKey: env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY ? env.TURNSTILE_SITE_KEY : null,
@@ -23,12 +25,19 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
         // "Was" price shown crossed out beside the real one (PRICE_WAS, in cents). Only shown when it's higher than what's charged.
         bundle: { amount: q.bundle, display: formatMoney(q.bundle, q.currency), was: Number(env.PRICE_WAS) > q.bundle ? formatMoney(Number(env.PRICE_WAS), q.currency) : null },
         upgrade: { amount: q.upgrade, display: formatMoney(q.upgrade, q.currency), available: upgradeAvailable(env) },
-      },
-      200,
-      { "Cache-Control": "public, max-age=300" },
-    );
-    waitUntil(cache.put(cacheKey, res.clone()).catch(() => {}));
-    return res;
+      };
+      waitUntil(cache.put(cacheKey, new Response(JSON.stringify(base), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } })).catch(() => {}));
+    }
+    // Roughly what the price is in the visitor's own money (display only; the charge is in US dollars).
+    const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
+    const cur = currencyFor(country);
+    let local: { currency: string; display: string } | null = null;
+    if (cur && base.currency.toLowerCase() === "usd") {
+      const rates = await usdRates(waitUntil);
+      const rate = rates?.[cur];
+      if (rate && rate > 0) local = { currency: cur, display: formatLocal(base.bundle.amount, rate, cur) };
+    }
+    return json({ ...base, country, local }, 200, { "Cache-Control": "private, max-age=300" });
   } catch (err) {
     console.error("config failed", err);
     // Stripe's own message (keys are masked by Stripe) helps diagnose setup problems.
