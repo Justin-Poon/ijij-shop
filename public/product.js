@@ -6,7 +6,7 @@
   const btn = $("purchase");
   // ---- Listing-image A/B test --------------------------------------------------------
   // Each visitor is put in a version at random and stays there (remembered in this browser):
-  // A = cover only, B = image gallery, C = the long sales page (22 Dec). New visitors: half get C, a quarter each A and B.
+  // A = cover only, B = image gallery, 50/50. C = the long sales page (22 Dec), now preview-only.
   // ?v=a / ?v=b / ?v=c forces a version. The version is sent with the page view and the checkout,
   // so the shop admin can compare which one sells better.
   const variant = (function () {
@@ -14,7 +14,10 @@
     const forced = new URLSearchParams(location.search).get("v");
     let v = ok(forced) ? forced : null;
     try { v = v || localStorage.getItem("ijij-ab"); } catch {}
-    if (!ok(v)) { const r = Math.random(); v = r < 0.5 ? "c" : r < 0.75 ? "a" : "b"; }
+    // C is out of the test (Justin, 22 Dec): nobody is given it any more, and visitors who had it are re-drawn into A or B.
+    // The page itself is kept, and ?v=c still shows it for a preview.
+    if (v === "c" && forced !== "c") v = null;
+    if (!ok(v)) v = Math.random() < 0.5 ? "a" : "b";
     try { localStorage.setItem("ijij-ab", v); } catch {}
     return v;
   })();
