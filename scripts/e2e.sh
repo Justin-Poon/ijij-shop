@@ -164,6 +164,11 @@ CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/unsubscribe?e=lead@example.
 [[ "$CODE" == "400" ]] && pass "unsubscribe: wrong signature refused" || fail "unsubscribe bad: $CODE"
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/free/what-to-book-before-japan.pdf")
 [[ "$CODE" == "200" ]] && pass "free list PDF is served" || fail "free pdf: $CODE"
+# 10% off for an email: the code comes back and the address is on the list.
+DC=$(curl -s -X POST "$SITE/api/discount" -H 'Content-Type: application/json' -d '{"email":"Deal@Example.com","source":"e2e"}')
+[[ "$(field "$DC" code)" == "JAPLAN10" ]] && pass "discount for email: code returned" || fail "discount: $DC"
+WL=$(curl -sf "$SITE/api/admin/waitlist" -H "Authorization: Bearer $ADMIN")
+[[ "$WL" == *"deal@example.com"* && "$WL" == *"discount-e2e"* ]] && pass "discount for email: on the email list" || fail "waitlist: $WL"
 # Bio link stats: seed two visits yesterday and one today straight into the local database, then read the stats twice.
 YDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date(Date.now()-864e5)))')
 TDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date()))')

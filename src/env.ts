@@ -19,6 +19,8 @@ export interface Env {
   PLANNER_21_URL: string;
   /** Crossed-out "was" price on the product page, in cents (e.g. "4500"). Display only: the charge is always the Stripe price. */
   PRICE_WAS?: string;
+  /** The code handed out in exchange for an email on the product page (a Stripe promotion code). */
+  DISCOUNT_CODE?: string;
   RESEND_API_KEY?: string;
   ADMIN_TOKEN?: string;
 

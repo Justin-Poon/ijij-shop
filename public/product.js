@@ -240,6 +240,46 @@
     }
   });
 
+  // ---- 10% off for an email (pop-up) ---------------------------------------------------
+  // Opens once per visitor, about 10 seconds in (or sooner if they scroll a third of the way down), never while they are
+  // typing in the checkout. The link under the price opens it any time. The code is shown, typed into the discount box
+  // and applied to the total.
+  const tenoff = $("tenoff"), tenPop = $("tenoff-pop");
+  if (tenoff && tenPop && tenPop.showModal && variant !== "c") {
+    const seen = () => { try { return !!localStorage.getItem("ijij-tenoff"); } catch { return false; } };
+    const mark = () => { try { localStorage.setItem("ijij-tenoff", "1"); } catch {} };
+    const inCheckout = () => { const a = document.activeElement; return !!(a && a.closest && a.closest("#checkout")); };
+    const open = (auto) => { if (tenPop.open || (auto && (seen() || inCheckout() || state.busy || state.code))) return; mark(); tenPop.showModal(); };
+    $("tenoff-open").addEventListener("click", () => open(false));
+    setTimeout(() => open(true), 10000);
+    const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; if (max > 0 && scrollY / max > 0.33) { removeEventListener("scroll", onScroll); open(true); } };
+    addEventListener("scroll", onScroll, { passive: true });
+    $("tenoff-x").addEventListener("click", () => tenPop.close());
+    tenPop.addEventListener("click", (e) => { if (e.target === tenPop) tenPop.close(); });
+    $("tenoff-done").addEventListener("click", () => { tenPop.close(); form.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    tenoff.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = $("tenoff-msg"), b = $("tenoff-go"), email = $("tenoff-email").value.trim();
+      msg.className = "code-msg";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Please enter a valid email."; msg.classList.add("bad"); return; }
+      b.disabled = true;
+      try {
+        const r = await fetch("/api/discount", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source: attribution.source }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.code) throw new Error(d.error || "That didn't work. Please try again.");
+        step("lead");
+        $("code").value = d.code;
+        if (!$("email").value) $("email").value = email;
+        await applyCode();
+        tenoff.classList.add("done");
+        $("tenoff-title").textContent = "Here's your code";
+        msg.innerHTML = `<strong>${esc(d.code)}</strong><br>I've already applied it. Your total is now ${esc($("total").textContent)}.`; msg.classList.add("good");
+        $("tenoff-done").hidden = false;
+      } catch (err) { msg.textContent = err.message; msg.classList.add("bad"); }
+      b.disabled = false;
+    });
+  }
+
   // ---- Stripe payment form -----------------------------------------------------------
   function mountStripe(cfg) {
     if (!window.Stripe || !cfg.publishableKey) {

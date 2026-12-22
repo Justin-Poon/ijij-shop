@@ -203,6 +203,23 @@ header.top a { color: var(--ink); text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* FAQ */
+.tenoff-link { margin: 10px 0 0; }
+.tenoff-link button { border: 0; background: none; padding: 0; color: var(--maroon); font: 600 .95rem var(--sans); text-decoration: underline; cursor: pointer; }
+body.v-c .product > .tenoff-link { display: none; }
+.tenoff-pop { border: 0; border-radius: 18px; padding: 0; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; background: #fff; color: var(--body); box-shadow: 0 24px 60px rgba(40,10,20,.35); }
+.tenoff-pop::backdrop { background: rgba(30,10,16,.55); }
+.tenoff-pic { background: linear-gradient(160deg, var(--blush) 0%, var(--blush-soft) 100%); padding: 26px 0 0; display: flex; justify-content: center; overflow: hidden; height: 210px; }
+.tenoff-pic img { width: 46%; height: auto; align-self: flex-start; border-radius: 6px; box-shadow: 0 14px 30px rgba(58,16,32,.3); transform: rotate(-4deg); }
+.tenoff { padding: 20px 22px 22px; text-align: center; }
+.tenoff h2 { font-size: 1.6rem; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
+.tenoff-lead { margin: 0 0 14px; }
+.tenoff .field { margin: 0 0 10px; text-align: left; }
+.tenoff .purchase { margin: 0; }
+.tenoff-note { font-size: .78rem; color: var(--muted); margin: 10px 0 0; }
+.tenoff .code-msg { margin: 10px 0 0; font-size: 1rem; }
+.tenoff.done .field, .tenoff.done #tenoff-go, .tenoff.done .tenoff-note, .tenoff.done .tenoff-lead { display: none; }
+.tenoff.done #tenoff-done { margin-top: 14px; }
+.tenoff-x { position: absolute; top: 6px; right: 8px; z-index: 2; border: 0; background: rgba(255,255,255,.8); border-radius: 50%; width: 34px; height: 34px; font-size: 22px; line-height: 1; color: var(--body); cursor: pointer; }
 .express { margin: 14px 0 4px; }
 .express-note { font-size: .82rem; color: var(--muted); text-align: center; margin: 8px 0 0; }
 body.v-c .product > .express { display: none; }

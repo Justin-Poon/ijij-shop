@@ -173,6 +173,8 @@
     <p class="price" data-price="bundle">&nbsp;</p>
     <!-- 142 reviews is from Justin's Etsy reviews export (22 Dec; plain average 4.6). 4.7 is the rating Justin confirmed for the Etsy shop (23 Dec). -->
     <a class="rating" href="#reviews"><span class="rating-stars" aria-hidden="true">★★★★★</span> <b>4.7</b> from 142 reviews</a>
+    <!-- 10% off for an email (23 Dec): opens the pop-up at the bottom of this page. -->
+    <p class="tenoff-link"><button type="button" id="tenoff-open">Want 10% off? Get a code</button></p>
     <!-- One-tap pay (23 Dec): Apple Pay / Google Pay / Link buttons, shown only when the visitor's device has one set up. -->
     <div class="express" id="express" hidden>
       <div id="express-element"></div>
@@ -373,6 +375,22 @@
 </dialog>
 
 </div>
+
+<!-- 10% off for an email (23 Dec): a pop-up with the guide cover. Shown once per visitor after a few seconds (or from the
+     "Want 10% off?" link under the price). The code shows on the spot and is applied to the total. -->
+<dialog class="tenoff-pop" id="tenoff-pop" aria-labelledby="tenoff-title">
+  <button class="tenoff-x" type="button" id="tenoff-x" aria-label="Close">×</button>
+  <div class="tenoff-pic"><img src="/cover.webp" width="900" height="1273" alt="" loading="lazy"></div>
+  <form class="tenoff" id="tenoff" novalidate>
+    <h2 id="tenoff-title">Want 10% off?</h2>
+    <p class="tenoff-lead">Pop your email in and I'll give you a code for my Japan guide.</p>
+    <input class="field" id="tenoff-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email">
+    <button class="purchase" type="submit" id="tenoff-go">Get my code</button>
+    <p class="tenoff-note">I'll also send the occasional Japan tip. Unsubscribe any time.</p>
+    <p class="code-msg" id="tenoff-msg" aria-live="polite"></p>
+    <button class="purchase" type="button" id="tenoff-done" hidden>Take me to checkout</button>
+  </form>
+</dialog>
 
 <footer>
   <nav><a href="/policies#contact">Contact</a><a href="/policies#refunds">Refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></nav>

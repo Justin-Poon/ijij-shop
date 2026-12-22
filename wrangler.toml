@@ -26,6 +26,7 @@ GUIDE_KEY = "japan-the-complete-guide.pdf"
 # Stripe prices in USD (TEST mode). Set them here only: a dashboard variable with the same name overrides these.
 # Stripe prices in USD (TEST mode). Live IDs, for launch: bundle price_1UeOKMAg0KVyXnxVknA6ZWKE, upgrade price_1UeOGmAg0KVyXnxVOLfnipdc
 STRIPE_PRICE_BUNDLE = "price_1UpZFdAg0KVyXnxVaCBdNzUC"   # live, US$29 from 23 Dec (US$30 from 20 Dec: price_1Uot5qAg0KVyXnxVPJxqXbiV; was US$40: price_1UfTzlAg0KVyXnxV0cWRA5fd; test was price_1UfTzQAg0KVyXnxVpXCxGhoA)
+DISCOUNT_CODE = "JAPLAN10"   # given on the product page in exchange for an email (10% off)
 PRICE_WAS = "4500"   # shown crossed out next to the price (Justin, 22 Dec: "$45 crossed out to $30"); display only, remove to hide
 STRIPE_PRICE_UPGRADE = "price_1UeOGmAg0KVyXnxVOLfnipdc"  # live, US$10 (test was price_1UeOGcAg0KVyXnxVOyQNKITI); hidden until PLANNER_21_URL is set
 # Cloudflare Turnstile (bot check on Purchase). The site key is public; the secret is the

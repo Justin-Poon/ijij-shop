@@ -16,6 +16,7 @@ import { onRequestGet as publicReviews } from "../functions/api/reviews.ts";
 import { onRequestGet as adminReviews, onRequestPost as moderateReview } from "../functions/api/admin/reviews.ts";
 import { onRequestPost as joinWaitlist } from "../functions/api/waitlist.ts";
 import { onRequestPost as checklist } from "../functions/api/checklist.ts";
+import { onRequestPost as discount } from "../functions/api/discount.ts";
 import { onRequestGet as unsubscribe } from "../functions/unsubscribe.ts";
 import { onRequestGet as adminWaitlist } from "../functions/api/admin/waitlist.ts";
 import { onRequestGet as adminBio, onRequestPost as adminBioPost } from "../functions/api/admin/bio.ts";
@@ -43,6 +44,7 @@ const ROUTES: [method: string, path: string | RegExp, handler: Handler][] = [
   ["POST", "/api/admin/reviews", moderateReview],
   ["POST", "/api/waitlist", joinWaitlist],
   ["POST", "/api/checklist", checklist],
+  ["POST", "/api/discount", discount],
   ["GET", "/unsubscribe", unsubscribe],
   ["GET", "/api/admin/waitlist", adminWaitlist],
   ["GET", "/api/admin/bio", adminBio],
