@@ -203,12 +203,18 @@ header.top a { color: var(--ink); text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* FAQ */
-.freebie { margin-top: 34px; padding: 22px 18px; background: var(--blush-soft); border: 1px solid var(--field-line); border-radius: 14px; }
-.freebie h2 { text-align: center; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.express { margin: 14px 0 4px; }
+.express-note { font-size: .82rem; color: var(--muted); text-align: center; margin: 8px 0 0; }
+body.v-c .product > .express { display: none; }
+/* The free-list sign-up is kept plain, like the questions above it (Justin, 23 Dec: "make it more normal"). */
+.freebie { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.freebie h2 { text-align: center; font-size: 1.55rem; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
 .freebie p { margin: 0 0 12px; }
-.freebie .purchase { margin-top: 10px; }
-.freebie .free-note { font-size: .82rem; color: var(--muted); text-align: center; margin: 10px 0 0; }
-.freebie .code-msg { text-align: center; }
+.freebie form { display: flex; gap: 8px; flex-wrap: wrap; }
+.freebie .field { flex: 1 1 200px; margin: 0; }
+.freebie #free-send { flex: 0 0 auto; width: auto; margin: 0; padding: 0 18px; min-height: 48px; font-size: .95rem; text-transform: none; letter-spacing: 0; }
+.freebie .turnstile, .freebie .free-note, .freebie .code-msg { flex: 1 1 100%; }
+.freebie .free-note { font-size: .82rem; color: var(--muted); margin: 2px 0 0; }
 .faq h2 { text-align: center; font-size: 1.55rem; font-weight: 700; color: var(--ink); margin: 0 0 14px; }
 .faq details { border-bottom: 1px solid var(--rule); }
 .faq details:first-of-type { border-top: 1px solid var(--rule); }

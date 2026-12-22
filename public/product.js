@@ -201,6 +201,7 @@
     $("line-discount").hidden = !q.discount;
     $("discount").textContent = q.discount ? `-${q.discountDisplay}` : "";
     if (state.elements) state.elements.update({ amount: q.total });
+    if (state.exElements) state.exElements.update({ amount: q.total });
     return q;
   }
 
@@ -259,6 +260,56 @@
     const pe = state.elements.create("payment", { layout: "tabs", fields: { billingDetails: { name: "never", email: "never" } } });
     pe.mount("#payment-element");
     pe.on("ready", () => (btn.disabled = false));
+    try { mountExpress(cfg); } catch (err) { console.error("one-tap pay unavailable", err); }
+  }
+
+  // ---- One-tap pay at the top of the page (Apple Pay / Google Pay / Link) -------------
+  // Its own Stripe Elements group, so the card form below can stay empty. The wallet hands over the name and email.
+  // The box stays hidden unless the visitor's device actually has a wallet set up.
+  function mountExpress(cfg) {
+    const box = $("express");
+    if (!box || variant === "c") return;
+    state.exElements = state.stripe.elements({ mode: "payment", amount: state.total ?? cfg.bundle.amount, currency: cfg.currency });
+    const ex = state.exElements.create("expressCheckout", { buttonHeight: 48, buttonType: { applePay: "buy", googlePay: "buy" } });
+    const exError = (m) => { const el = $("express-error"); if (el) el.textContent = m || ""; };
+    ex.on("ready", (e) => { const m = e.availablePaymentMethods; if (m && Object.values(m).some(Boolean)) box.hidden = false; });
+    ex.on("click", (e) => { exError(""); step("start"); e.resolve({ emailRequired: true }); });
+    ex.on("confirm", async (e) => {
+      step("submit");
+      const bd = e.billingDetails || {};
+      const email = (bd.email || "").trim();
+      const name = (bd.name || "").trim() || email.split("@")[0];
+      try {
+        if (!email) throw new Error("Your wallet didn't share an email address. Please pay by card below so I know where to send the guide.");
+        const { error: submitError } = await state.exElements.submit();
+        if (submitError) throw new Error(submitError.message);
+        // Give the bot check a few seconds if the button was tapped the moment the page opened.
+        for (let i = 0; i < 12 && state.turnstileId !== null && !state.turnstile; i++) await new Promise((r) => setTimeout(r, 500));
+        const r = await fetch("/api/intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name, email, marketing: $("marketing").checked, upgrade: state.upgrade, code: state.code,
+            source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant, turnstile: state.turnstile,
+          }),
+        });
+        const d = await r.json();
+        if (window.turnstile && state.turnstileId !== null) { window.turnstile.reset(state.turnstileId); state.turnstile = ""; }
+        if (r.status === 403 && d.turnstile) step("blocked");
+        if (!r.ok) throw new Error(d.error || "Something went wrong.");
+        const { error } = await state.stripe.confirmPayment({
+          elements: state.exElements,
+          clientSecret: d.clientSecret,
+          confirmParams: { return_url: `${location.origin}/thanks`, payment_method_data: { billing_details: { name, email } } },
+        });
+        // Only reached if the payment failed; success redirects to /thanks.
+        throw new Error(error?.message || "Payment failed. Please try again.");
+      } catch (err) {
+        if (typeof e.paymentFailed === "function") e.paymentFailed({ reason: "fail" });
+        exError(err.message);
+      }
+    });
+    ex.mount("#express-element");
   }
 
   form.addEventListener("focusin", () => step("start"));

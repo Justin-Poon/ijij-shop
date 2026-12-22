@@ -173,6 +173,12 @@
     <p class="price" data-price="bundle">&nbsp;</p>
     <!-- 142 reviews is from Justin's Etsy reviews export (22 Dec; plain average 4.6). 4.7 is the rating Justin confirmed for the Etsy shop (23 Dec). -->
     <a class="rating" href="#reviews"><span class="rating-stars" aria-hidden="true">★★★★★</span> <b>4.7</b> from 142 reviews</a>
+    <!-- One-tap pay (23 Dec): Apple Pay / Google Pay / Link buttons, shown only when the visitor's device has one set up. -->
+    <div class="express" id="express" hidden>
+      <div id="express-element"></div>
+      <p class="express-note">One tap, then it's in your inbox. Or scroll down to pay by card.</p>
+      <p class="pay-error" id="express-error" role="alert"></p>
+    </div>
 
     <hr>
 
