@@ -31,11 +31,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
     // Roughly what the price is in the visitor's own money (display only; the charge is in US dollars).
     const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
     const cur = currencyFor(country);
-    let local: { currency: string; display: string } | null = null;
+    let local: { currency: string; display: string; was: string | null } | null = null;
     if (cur && base.currency.toLowerCase() === "usd") {
       const rates = await usdRates(waitUntil);
       const rate = rates?.[cur];
-      if (rate && rate > 0) local = { currency: cur, display: formatLocal(base.bundle.amount, rate, cur) };
+      const wasCents = Number(env.PRICE_WAS);
+      if (rate && rate > 0) local = { currency: cur, display: formatLocal(base.bundle.amount, rate, cur), was: wasCents > base.bundle.amount ? formatLocal(wasCents, rate, cur) : null };
     }
     return json({ ...base, country, local }, 200, { "Cache-Control": "private, max-age=300" });
   } catch (err) {

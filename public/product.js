@@ -456,10 +456,12 @@
         const s = document.createElement("s"); s.className = "was"; s.textContent = cfg.bundle.was;
         el.prepend(s, " ");
       });
-      // Outside the US, say it's US dollars and roughly what that is in the visitor's own money.
-      if (cfg.local || (cfg.country && cfg.country !== "US")) document.querySelectorAll('.price[data-price="bundle"]').forEach((el) => {
-        const n = document.createElement("span"); n.className = "local";
-        n.textContent = cfg.local ? `US dollars · about ${cfg.local.display}` : "US dollars";
+      // Outside the US the price is shown in the visitor's own money (Justin, 23 Dec: "just show the local pricing symbol"),
+      // with a small line saying the card is charged in US dollars, since that is what actually happens.
+      if (cfg.local) document.querySelectorAll('.price[data-price="bundle"]').forEach((el) => {
+        el.textContent = cfg.local.display;
+        if (cfg.local.was) { const s = document.createElement("s"); s.className = "was"; s.textContent = cfg.local.was; el.prepend(s, " "); }
+        const n = document.createElement("span"); n.className = "local"; n.textContent = `charged as US${cfg.bundle.display}`;
         el.append(" ", n);
       });
       setPrice("upgrade", cfg.upgrade.display);
