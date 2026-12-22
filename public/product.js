@@ -120,9 +120,50 @@
     })
     .catch(() => {});
 
+  // ---- Free list by email ------------------------------------------------------------
+  // The bot check for this form is only loaded when someone taps into the email box.
+  const free = { token: "", id: null, key: null, busy: false };
+  function mountFreeCheck() {
+    if (free.id !== null || !free.key || !window.turnstile) return;
+    free.id = window.turnstile.render("#free-turnstile", {
+      sitekey: free.key, action: "waitlist", appearance: "interaction-only",
+      callback: (t) => (free.token = t),
+      "before-interactive-callback": () => $("free-turnstile").classList.add("show"),
+      "after-interactive-callback": () => $("free-turnstile").classList.remove("show"),
+      "error-callback": () => $("free-turnstile").classList.add("show"),
+      "expired-callback": () => (free.token = ""),
+    });
+  }
+  const freeForm = $("free-form");
+  if (freeForm) {
+    freeForm.addEventListener("focusin", mountFreeCheck);
+    freeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (free.busy) return;
+      const msg = $("free-msg"), b = $("free-send"), email = $("free-email").value.trim();
+      msg.className = "code-msg";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Please enter a valid email."; msg.classList.add("bad"); return; }
+      mountFreeCheck();
+      free.busy = true; b.disabled = true; b.textContent = "Sending…";
+      // Give the bot check a few seconds to finish if the button was pressed straight away.
+      for (let i = 0; i < 16 && free.key && !free.token; i++) await new Promise((r) => setTimeout(r, 500));
+      try {
+        const r = await fetch("/api/checklist", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, source: attribution.source, turnstile: free.token }) });
+        const d = await r.json().catch(() => ({}));
+        if (window.turnstile && free.id !== null) { window.turnstile.reset(free.id); free.token = ""; }
+        if (!r.ok) throw new Error(d.error || "That didn't work. Please try again.");
+        msg.textContent = "Sent! Check your inbox (and the spam folder, just in case)."; msg.classList.add("good");
+        $("free-email").value = ""; step("lead");
+      } catch (err) { msg.textContent = err.message; msg.classList.add("bad"); }
+      free.busy = false; b.disabled = false; b.textContent = "Send me the list";
+    });
+  }
+
   // ---- Bot check (Cloudflare Turnstile) ----------------------------------------------
   function mountTurnstile(siteKey) {
     if (!siteKey) return;
+    free.key = siteKey;
     window.onTurnstileLoad = function () {
       state.turnstileId = window.turnstile.render("#turnstile", {
         sitekey: siteKey,

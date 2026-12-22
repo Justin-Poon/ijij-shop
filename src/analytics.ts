@@ -66,7 +66,7 @@ export function cleanCampaign(v: unknown): string | null {
 /** Listing-image A/B test version: "a" or "b", anything else is dropped. */
 export const cleanVariant = (v: unknown): string | null => (v === "a" || v === "b" || v === "c" ? v : null);
 
-export async function recordEvent(env: Env, e: { event: "view" | "checkout" | "start" | "submit" | "blocked"; source: string; visitor: string | null; campaign: string | null; variant?: string | null }) {
+export async function recordEvent(env: Env, e: { event: "view" | "checkout" | "start" | "submit" | "blocked" | "lead"; source: string; visitor: string | null; campaign: string | null; variant?: string | null }) {
   const now = new Date();
   await env.DB.prepare(`INSERT INTO events (ts, day, event, source, visitor, campaign, variant) VALUES (?, ?, ?, ?, ?, ?, ?)`)
     .bind(now.toISOString(), melbourneDay(now), e.event, e.source, e.visitor, e.campaign, e.variant ?? null)

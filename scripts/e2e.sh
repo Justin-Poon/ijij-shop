@@ -153,6 +153,17 @@ HOME_HTML=$(curl -sf "$SITE/")
 for EV in start submit blocked; do curl -sf -X POST "$SITE/api/track" -H 'Content-Type: application/json' -d "{\"event\":\"$EV\",\"source\":\"e2e\",\"visitor\":\"stepvisitor000000000000000000001\",\"variant\":\"a\"}" >/dev/null; done
 ST=$(curl -sf "$SITE/api/admin/stats?days=7" -H "Authorization: Bearer $ADMIN")
 [[ "$(field "$ST" steps.started)" == "1" && "$(field "$ST" steps.pressed)" == "1" && "$(field "$ST" steps.blocked)" == "1" ]] && pass "checkout steps counted (started, pressed, blocked)" || fail "steps: $ST"
+# Free list by email: saved to the list, unsubscribe link works, bad emails refused.
+CL=$(curl -s -X POST "$SITE/api/checklist" -H 'Content-Type: application/json' -d '{"email":"Lead@Example.com","source":"e2e"}')
+[[ "$(field "$CL" ok)" == "true" ]] && pass "free list: sign-up accepted" || fail "checklist: $CL"
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/api/checklist" -H 'Content-Type: application/json' -d '{"email":"nope"}')
+[[ "$CODE" == "400" ]] && pass "free list: bad email refused" || fail "checklist bad email: $CODE"
+WL=$(curl -sf "$SITE/api/admin/waitlist" -H "Authorization: Bearer $ADMIN")
+[[ "$WL" == *"lead@example.com"* && "$WL" == *"checklist-e2e"* ]] && pass "free list: on the email list" || fail "waitlist: $WL"
+CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/unsubscribe?e=lead@example.com&t=wrong")
+[[ "$CODE" == "400" ]] && pass "unsubscribe: wrong signature refused" || fail "unsubscribe bad: $CODE"
+CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/free/what-to-book-before-japan.pdf")
+[[ "$CODE" == "200" ]] && pass "free list PDF is served" || fail "free pdf: $CODE"
 # Bio link stats: seed two visits yesterday and one today straight into the local database, then read the stats twice.
 YDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date(Date.now()-864e5)))')
 TDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date()))')

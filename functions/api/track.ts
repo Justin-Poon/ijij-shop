@@ -13,7 +13,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!(await allowed(env.TRACK_LIMITER, request, "track"))) return new Response(null, { status: 204 });
 
   const b = (await request.json().catch(() => ({}))) as { source?: string; visitor?: string; campaign?: string; referrer?: string; variant?: string; event?: string };
-  const event = b.event === "start" || b.event === "submit" || b.event === "blocked" ? b.event : "view";
+  const event = b.event === "start" || b.event === "submit" || b.event === "blocked" || b.event === "lead" ? b.event : "view";
   const source = normaliseSource(b.source) ?? detectSource({ userAgent: ua, referrer: b.referrer ?? request.headers.get("Referer") });
   try {
     await recordEvent(env, { event, source, visitor: cleanVisitor(b.visitor), campaign: cleanCampaign(b.campaign), variant: cleanVariant(b.variant) });

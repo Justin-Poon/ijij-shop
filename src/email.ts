@@ -61,3 +61,67 @@ export async function sendDeliveryEmail(env: Env, d: Delivery): Promise<boolean>
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
   return true;
 }
+
+// ---- Mailing list: the free "what to book" list (23 Dec) -------------------------------------------------------
+
+/** Signature for the unsubscribe link, so only the person holding the email can use it. */
+export async function unsubToken(env: Env, email: string): Promise<string> {
+  const secret = env.ADMIN_TOKEN || "dev";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`unsubscribe:${email.toLowerCase()}`)));
+  return [...sig.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function checklistEmail(env: Env, email: string) {
+  const pdf = `${env.SITE_URL}/free/what-to-book-before-japan.pdf`;
+  const shop = `${env.SITE_URL}/?src=email&c=checklist`;
+  const unsub = `${env.SITE_URL}/unsubscribe?e=${encodeURIComponent(email)}&t=${await unsubToken(env, email)}`;
+  const subject = "What to book before Japan (your free list)";
+  const text = [
+    "Hi,",
+    "",
+    "Here's the list you asked for: the things in Japan that sell out, when each one opens for booking, and how hard I've found them to get.",
+    "",
+    pdf,
+    "",
+    "Release times are in Japan time, so set an alarm for the ones you care about.",
+    "",
+    "It's three pages from my 2027 Japan guide. If it's useful, the full guide has the other 89, plus my 14-day plan:",
+    shop,
+    "",
+    "Any questions, just reply. It's me on the other end.",
+    "",
+    "Justin",
+    "@itsjustinjapan",
+    "",
+    `Don't want emails from me? Unsubscribe: ${unsub}`,
+  ].join("\n");
+  const btn = (href: string, label: string) => `<p style="margin:0 0 14px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#6b1234;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600">${escapeHtml(label)}</a></p>`;
+  const html = `<!doctype html><html><body style="margin:0;background:#faf6f2;font-family:Inter,Arial,sans-serif;color:#2a2224">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px">
+<p style="font-size:16px">Hi,</p>
+<p style="font-size:16px;line-height:1.5">Here's the list you asked for: the things in Japan that sell out, when each one opens for booking, and how hard I've found them to get.</p>
+${btn(pdf, "Open the list (PDF)")}
+<p style="font-size:15px;line-height:1.5">Release times are in Japan time, so set an alarm for the ones you care about.</p>
+<p style="font-size:15px;line-height:1.5">It's three pages from my 2027 Japan guide. If it's useful, the full guide has the other 89, plus my 14-day plan.</p>
+<p style="margin:0 0 14px"><a href="${escapeHtml(shop)}" style="color:#6b1234;font-weight:600">See the full guide</a></p>
+<p style="font-size:14px;line-height:1.5;color:#6b5d60">Any questions, just reply. It's me on the other end.</p>
+<p style="font-size:15px">Justin<br><span style="color:#6b5d60">@itsjustinjapan</span></p>
+<p style="font-size:12px;color:#8a7d80;margin-top:28px">Don't want emails from me? <a href="${escapeHtml(unsub)}" style="color:#8a7d80">Unsubscribe</a>.</p>
+</div></body></html>`;
+  return { subject, text, html };
+}
+
+export async function sendChecklistEmail(env: Env, email: string): Promise<boolean> {
+  const resendKey = env.RESEND_API_KEY || (env as unknown as Record<string, string | undefined>)["RESEND-API-KEY"];
+  if (!resendKey) { console.log(`[email skipped: no RESEND_API_KEY] checklist to ${email}`); return false; }
+  const { subject, text, html } = await checklistEmail(env, email);
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [email], subject, text, html, ...(env.EMAIL_REPLY_TO ? { reply_to: env.EMAIL_REPLY_TO } : {}) }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  return true;
+}
+

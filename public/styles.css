@@ -203,6 +203,12 @@ header.top a { color: var(--ink); text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* FAQ */
+.freebie { margin-top: 34px; padding: 22px 18px; background: var(--blush-soft); border: 1px solid var(--field-line); border-radius: 14px; }
+.freebie h2 { text-align: center; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.freebie p { margin: 0 0 12px; }
+.freebie .purchase { margin-top: 10px; }
+.freebie .free-note { font-size: .82rem; color: var(--muted); text-align: center; margin: 10px 0 0; }
+.freebie .code-msg { text-align: center; }
 .faq h2 { text-align: center; font-size: 1.55rem; font-weight: 700; color: var(--ink); margin: 0 0 14px; }
 .faq details { border-bottom: 1px solid var(--rule); }
 .faq details:first-of-type { border-top: 1px solid var(--rule); }

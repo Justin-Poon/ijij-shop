@@ -184,7 +184,7 @@
       <div class="chips" id="ranges" role="group" aria-label="Date range">
         <button data-r="today">Today</button><button data-r="yesterday">Yesterday</button><button data-r="7d">Last 7 days</button><button data-r="30d" class="on">Last 30 days</button><button data-r="month">This month</button><button data-r="year">This year</button><button data-r="all">All time</button>
       </div>
-      <nav class="jump"><a href="#overview">Overview</a><a href="#shop">Sales</a><a href="#bio">Bio link</a><a href="#reviews">Reviews</a><a href="#test">Test order</a></nav>
+      <nav class="jump"><a href="#overview">Overview</a><a href="#shop">Sales</a><a href="#bio">Bio link</a><a href="#emails">Email list</a><a href="#reviews">Reviews</a><a href="#test">Test order</a></nav>
     </div>
 
     <h2 id="overview" class="sec" style="margin-top:4px">Your shop stats <span class="muted" style="font-weight:400" id="es-range"></span></h2>
@@ -261,6 +261,14 @@
         <p class="muted">Use <code>itsjustinjapan.com/?c=pokemon</code> on a story link sticker to track one post exactly.</p></div>
       <div class="card"><h3>Countries</h3><div class="wrap" style="margin-top:8px"><table><thead><tr><th>Country</th><th>Visitors</th></tr></thead><tbody id="bio-cc"></tbody></table></div></div>
     </div></details>
+
+    <h2 id="emails" class="sec">Email list <span class="muted" style="font-weight:400">free list sign-ups + old waitlist</span></h2>
+    <div class="card">
+      <p class="hint" style="margin-top:0">People who asked for the free "what to book" list on the shop. Buyers who ticked "send me Japan tips" are in Sales, not here.</p>
+      <div class="tiles" id="em-tiles"></div>
+      <div class="wrap" style="margin-top:8px"><table><thead><tr><th>Email</th><th>From</th><th>Signed up</th></tr></thead><tbody id="em-rows"></tbody></table></div>
+      <p style="margin-top:8px"><a href="/api/admin/waitlist?format=csv">Download the whole list (CSV)</a></p>
+    </div>
 
     <h2 id="reviews" class="sec">Reviews</h2>
     <div class="card">
@@ -345,7 +353,7 @@
     $("chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} sessions" style="height:${Math.round((x.visitors / max) * 100)}%"></div>`).join("");
     $("chart-range").textContent = d.daily.length ? `${shortDay(d.daily[0].day)} to ${shortDay(d.daily[d.daily.length - 1].day)}` : "No visits yet.";
     loadReviews();
-    loadBio();
+    loadBio(); loadEmails();
     quickAdd();
   }
   // ---------- Etsy-style overview ----------
@@ -521,6 +529,13 @@
     if (!r.ok) { out.textContent = d.error || "That didn't work. Try again."; return; }
     out.innerHTML = `${d.emailed ? "Email sent. Check your inbox." : "Order made, but the email didn't send."} <a href="${d.thanksUrl}" target="_blank" rel="noopener">Open the thank-you page</a> · <a href="${d.downloadUrl}" target="_blank" rel="noopener">Download link</a>`;
   });
+  async function loadEmails() {
+    const r = await fetch("/api/admin/waitlist", {});
+    if (!r.ok) { $("em-rows").innerHTML = `<tr><td colspan="3" class="err">Couldn't load the list (${r.status}).</td></tr>`; return; }
+    const d = await r.json();
+    $("em-tiles").innerHTML = [["On the list", d.total], ["New in the last 7 days", d.last7days]].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    $("em-rows").innerHTML = d.recent.map((x) => `<tr><td>${esc(x.email)}</td><td>${esc(x.source || "–")}</td><td>${shortDay(String(x.created_at).slice(0, 10))}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Nobody yet.</td></tr>`;
+  }
   let rvStatus = "pending"; // which reviews tab is showing
   async function loadReviews() {
     const r = await fetch(`/api/admin/reviews?status=${rvStatus}`, {});
