@@ -225,6 +225,18 @@
       <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Bio visitors</span><span><i class="sq" style="background:var(--s2)"></i>Tapped the guide</span></div>
     </div>
     <div class="card">
+      <h3>Posts, guide taps and sales</h3>
+      <p class="hint">Three rows on the same days, so you can see how long a post takes to turn into taps and sales. Each row has its own scale. Hover or tap a day for its numbers.</p>
+      <div class="chartbox"><span class="ymax" style="top:4px;font-size:.65rem">Posts</span><div class="chart" id="ps-posts" style="height:22px;align-items:center"></div></div>
+      <div class="chartbox"><span class="ymax" id="ps-tmax"></span><div class="chart" id="ps-taps" style="height:90px"></div></div>
+      <div class="chartbox"><span class="ymax" id="ps-smax"></span><div class="chart" id="ps-sales" style="height:70px"></div></div>
+      <div class="xaxis"><span id="ps-x0"></span><span id="ps-x1"></span></div>
+      <div class="legend"><span><i class="sq" style="background:var(--ink);border-radius:50%"></i>Post went out</span><span><i class="sq" style="background:var(--s2)"></i>Tapped the guide</span><span><i class="sq" style="background:var(--maroon)"></i>Sales (Etsy + shop)</span></div>
+      <details class="more" style="margin-top:8px"><summary class="muted" style="cursor:pointer">Week by week</summary>
+        <div class="wrap" style="margin-top:6px"><table><thead><tr><th>Week starting</th><th>Posts</th><th>Tapped the guide</th><th>Sales</th><th>Sales per tap</th></tr></thead><tbody id="ps-weeks"></tbody></table></div>
+      </details>
+    </div>
+    <div class="card">
       <h3>Traffic from each post</h3>
       <p class="hint">Posts you mark as posted in IJIJ Studio show up here by themselves. Type the view count from Instagram / TikTok insights into the Views box to see guide taps per 1,000 views.</p>
       <div class="wrap"><table class="posts">
@@ -442,6 +454,19 @@
     $("bio-chart").innerHTML = d.daily.map((x) => `<div title="${shortDay(x.day)}: ${x.visitors} visitors, ${x.etsy} tapped the guide, ${x.sales ?? 0} sale${x.sales === 1 ? "" : "s"}${postsOn[x.day] ? " · posted: " + esc(postsOn[x.day].join(", ")) : ""}" style="height:${Math.round((x.visitors / max) * 100)}%;position:relative">
         <span style="position:absolute;left:0;right:0;bottom:0;height:${x.visitors ? Math.round((x.etsy / x.visitors) * 100) : 0}%;background:var(--s2);border-radius:0"></span>
         ${postsOn[x.day] ? `<span style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;color:var(--ink)">▲</span>` : ""}</div>`).join("");
+    // Posts, guide taps and sales: three bar rows that share the same day columns (separate scales, never one mixed axis).
+    const nPosts = (day) => (postsOn[day] || []).length;
+    const tip = (x) => `${shortDay(x.day)}: ${nPosts(x.day)} post${nPosts(x.day) === 1 ? "" : "s"}, ${x.etsy} tapped the guide, ${x.sales ?? 0} sale${x.sales === 1 ? "" : "s"}${postsOn[x.day] ? " · " + esc(postsOn[x.day].join(", ")) : ""}`;
+    const tMax = Math.max(1, ...d.daily.map((x) => x.etsy)), sMax = Math.max(1, ...d.daily.map((x) => x.sales ?? 0));
+    $("ps-tmax").textContent = tMax; $("ps-smax").textContent = sMax;
+    $("ps-posts").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:none;min-height:0;display:flex;justify-content:center;gap:1px">${"<span style='width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none'></span>".repeat(Math.min(3, nPosts(x.day)))}</div>`).join("");
+    $("ps-taps").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:var(--s2);height:${Math.round((x.etsy / tMax) * 100)}%"></div>`).join("");
+    $("ps-sales").innerHTML = d.daily.map((x) => `<div title="${tip(x)}" style="background:var(--maroon);height:${Math.round(((x.sales ?? 0) / sMax) * 100)}%;${x.sales ? "" : "min-height:0;"}"></div>`).join("");
+    $("ps-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : ""; $("ps-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
+    const weeks = new Map();
+    for (const x of d.daily) { const dt = new Date(x.day + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7)); const k = dt.toISOString().slice(0, 10);
+      const w = weeks.get(k) || weeks.set(k, { posts: 0, taps: 0, sales: 0 }).get(k); w.posts += nPosts(x.day); w.taps += x.etsy; w.sales += x.sales ?? 0; }
+    $("ps-weeks").innerHTML = [...weeks].map(([k, w]) => `<tr><td>${shortDay(k)}</td><td>${w.posts}</td><td>${w.taps}</td><td>${w.sales}</td><td>${w.taps ? pct(w.sales / w.taps) : "–"}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">–</td></tr>`;
     $("bio-x0").textContent = d.daily.length ? shortDay(d.daily[0].day) : "No visits recorded yet.";
     $("bio-x1").textContent = d.daily.length > 1 ? shortDay(d.daily[d.daily.length - 1].day) : "";
     $("bio-posts").innerHTML = d.posts.length ? d.posts.map((p) => `<tr><td>${shortDay(p.day)}</td>
@@ -490,6 +515,7 @@
     if (!r.ok) { out.textContent = d.error || "That didn't work. Try again."; return; }
     out.innerHTML = `${d.emailed ? "Email sent. Check your inbox." : "Order made, but the email didn't send."} <a href="${d.thanksUrl}" target="_blank" rel="noopener">Open the thank-you page</a> · <a href="${d.downloadUrl}" target="_blank" rel="noopener">Download link</a>`;
   });
+  let rvStatus = "pending"; // which reviews tab is showing
   async function loadReviews() {
     const r = await fetch(`/api/admin/reviews?status=${rvStatus}`, {});
     if (!r.ok) { $("rv-list").innerHTML = `<p class="err">Couldn't load reviews (${r.status}).</p>`; return; }
