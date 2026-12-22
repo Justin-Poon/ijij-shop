@@ -328,9 +328,11 @@
         <div class="muted" style="margin-top:8px">${(t.orders / nDays).toFixed(1)} guides a day on average · goal hit on <b>${hit}</b> of ${nDays} day${nDays > 1 ? "s" : ""}</div>
         <div style="margin-top:6px">${avg >= GOAL_DAY ? `<span class="pill good">On track</span>` : `<span class="pill bad">${money(GOAL_DAY - avg)} a day short</span>`}</div></div>`;
     // Funnel
-    const fmax = Math.max(1, t.visitors);
-    $("funnel").innerHTML = [["Sessions", t.visitors, null], ["Reached checkout", t.checkouts, t.visitors ? t.checkouts / t.visitors : null], ["Bought a guide", t.orders, t.visitors ? t.orders / t.visitors : null]]
-      .map(([k, n, r]) => `<div class="row"><span>${k}</span><div class="bar2"><span style="width:${Math.max(n ? 2 : 0, Math.round((n / fmax) * 100))}%"></span></div><span class="n">${n}${r == null ? "" : ` <span class="muted">(${pct(r)})</span>`}</span></div>`).join("");
+    const fmax = Math.max(1, t.visitors), sp = d.steps || { started: 0, pressed: 0, blocked: 0 };
+    $("funnel").innerHTML = [["Sessions", t.visitors, null], ["Started the form", sp.started, t.visitors ? sp.started / t.visitors : null], ["Pressed Purchase", sp.pressed, t.visitors ? sp.pressed / t.visitors : null],
+      ["Payment started", t.checkouts, t.visitors ? t.checkouts / t.visitors : null], ["Bought a guide", t.orders, t.visitors ? t.orders / t.visitors : null]]
+      .map(([k, n, r]) => `<div class="row"><span>${k}</span><div class="bar2"><span style="width:${Math.max(n ? 2 : 0, Math.round((n / fmax) * 100))}%"></span></div><span class="n">${n}${r == null ? "" : ` <span class="muted">(${pct(r)})</span>`}</span></div>`).join("")
+      + `<p class="hint" style="margin:6px 0 0">"Started the form" and "Pressed Purchase" are counted from 23 Dec. Stopped by the bot check: <b>${sp.blocked}</b>${sp.blocked ? " (these people pressed Purchase and were told to complete a check)" : ""}.</p>`;
     const maxRate = Math.max(0.0001, ...d.sources.map((s) => s.conversion || 0));
     $("rows").innerHTML = d.sources.map((s) => `<tr>
         <td>${esc(label(s.source))}</td><td>${s.visitors}</td><td class="hide-m">${s.checkouts}</td><td>${s.orders}</td>

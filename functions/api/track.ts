@@ -1,5 +1,7 @@
-// POST /api/track {source, visitor, campaign}
-// Records a product-page view, attributed to where the visitor came from.
+// POST /api/track {source, visitor, campaign, event?}
+// Records a product-page view, attributed to where the visitor came from. `event` can also be one of the checkout steps
+// (23 Dec, to see where people stop): "start" = began filling in the form, "submit" = pressed Purchase,
+// "blocked" = the bot check stopped the payment from starting.
 
 import type { Env } from "../../src/env.ts";
 import { allowed, cleanCampaign, cleanVariant, cleanVisitor, detectSource, isBot, normaliseSource, recordEvent } from "../../src/analytics.ts";
@@ -10,10 +12,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (isBot(ua)) return new Response(null, { status: 204 });
   if (!(await allowed(env.TRACK_LIMITER, request, "track"))) return new Response(null, { status: 204 });
 
-  const b = (await request.json().catch(() => ({}))) as { source?: string; visitor?: string; campaign?: string; referrer?: string; variant?: string };
+  const b = (await request.json().catch(() => ({}))) as { source?: string; visitor?: string; campaign?: string; referrer?: string; variant?: string; event?: string };
+  const event = b.event === "start" || b.event === "submit" || b.event === "blocked" ? b.event : "view";
   const source = normaliseSource(b.source) ?? detectSource({ userAgent: ua, referrer: b.referrer ?? request.headers.get("Referer") });
   try {
-    await recordEvent(env, { event: "view", source, visitor: cleanVisitor(b.visitor), campaign: cleanCampaign(b.campaign), variant: cleanVariant(b.variant) });
+    await recordEvent(env, { event, source, visitor: cleanVisitor(b.visitor), campaign: cleanCampaign(b.campaign), variant: cleanVariant(b.variant) });
   } catch (err) {
     console.error("track failed", err);
   }

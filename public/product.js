@@ -97,6 +97,13 @@
     try { localStorage.setItem("ijij-attr", JSON.stringify(a)); } catch {}
     return a;
   })();
+  // Checkout steps, each sent once per page load, so the shop admin can show where people stop.
+  const stepsSent = {};
+  const step = (event) => {
+    if (stepsSent[event]) return; stepsSent[event] = true;
+    fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ event, source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant }) }).catch(() => {});
+  };
   fetch("/api/track", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -213,9 +220,11 @@
     pe.on("ready", () => (btn.disabled = false));
   }
 
+  form.addEventListener("focusin", () => step("start"));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (state.busy || !state.elements) return;
+    step("submit");
     payError("");
     const name = $("name").value.trim();
     const email = $("email").value.trim();
@@ -240,6 +249,7 @@
       const d = await r.json();
       // Each bot-check token works once: get a fresh one ready for any retry.
       if (window.turnstile && state.turnstileId !== null) { window.turnstile.reset(state.turnstileId); state.turnstile = ""; }
+      if (r.status === 403 && d.turnstile) step("blocked");
       if (!r.ok) throw new Error(d.error || "Something went wrong.");
 
       const { error } = await state.stripe.confirmPayment({

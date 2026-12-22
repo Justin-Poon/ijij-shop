@@ -107,6 +107,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     }
   }
 
+  // Checkout steps (tracked from 23 Dec): began the form, pressed Purchase, stopped by the bot check.
+  const [st] = (await env.DB.prepare(
+    `SELECT COUNT(DISTINCT CASE WHEN event='start' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS started,
+            COUNT(DISTINCT CASE WHEN event='submit' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS pressed,
+            COUNT(DISTINCT CASE WHEN event='blocked' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS blocked
+       FROM events WHERE day >= ? AND day <= ?`,
+  ).bind(sinceDay, untilDay).all<{ started: number; pressed: number; blocked: number }>()).results;
+  const steps = { started: st?.started ?? 0, pressed: st?.pressed ?? 0, blocked: st?.blocked ?? 0 };
+
   // The same-length period just before, for the ▲/▼ comparisons.
   const prevSinceDay = addDay(sinceDay, -days), prevUntilDay = addDay(sinceDay, -1);
   const prevSinceIso = new Date(`${prevSinceDay}T00:00:00+11:00`).toISOString();
@@ -163,5 +172,5 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const visits = daily.reduce((n, d) => n + d.visitors, 0);
   return json({ days, range: range || null, since: sinceDay, until: untilDay, today, currency: "usd", sources: rows.map(rate),
-    total: { ...rate(total), visits }, daily, hourly, previous, ab });
+    total: { ...rate(total), visits }, daily, hourly, previous, ab, steps });
 };

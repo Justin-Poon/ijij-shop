@@ -149,6 +149,10 @@ VC=$(npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --co
 [[ "$VC" == "1" ]] && pass "version C page views are recorded" || fail "version C events: $VC"
 HOME_HTML=$(curl -sf "$SITE/")
 [[ "$HOME_HTML" == *'id="vc-top" hidden'* ]] && pass "version C blocks ship hidden by default" || fail "vc-top missing or not hidden"
+# Checkout steps are recorded and counted in the stats.
+for EV in start submit blocked; do curl -sf -X POST "$SITE/api/track" -H 'Content-Type: application/json' -d "{\"event\":\"$EV\",\"source\":\"e2e\",\"visitor\":\"stepvisitor000000000000000000001\",\"variant\":\"a\"}" >/dev/null; done
+ST=$(curl -sf "$SITE/api/admin/stats?days=7" -H "Authorization: Bearer $ADMIN")
+[[ "$(field "$ST" steps.started)" == "1" && "$(field "$ST" steps.pressed)" == "1" && "$(field "$ST" steps.blocked)" == "1" ]] && pass "checkout steps counted (started, pressed, blocked)" || fail "steps: $ST"
 # Bio link stats: seed two visits yesterday and one today straight into the local database, then read the stats twice.
 YDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date(Date.now()-864e5)))')
 TDAY=$(node -e 'console.log(new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne"}).format(new Date()))')
