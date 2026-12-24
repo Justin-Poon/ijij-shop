@@ -60,3 +60,4 @@ Only 2 sign-ups (both 23 Nov). The /waitlist page and code still exist; the shop
 - 23 Dec (later): Justin switched off the 10%-for-an-email pop-up and the one-tap pay button for now. Both are still in the code: remove `hidden` on `.tenoff-link` and `data-off` on `#express` in public/index.html to bring them back. The discount code box in the checkout still works.
 - 23 Dec (evening): price back to US$30 (`price_1Uot5qAg0KVyXnxVPJxqXbiV`), still against a crossed-out $45.
 - 24 Dec: price US$10 (`price_1UpxMmAg0KVyXnxVd8Ak2bre`), still against a crossed-out $45.
+- 24 Dec: hello@itsjustinjapan.com added to the bio page footer, under the social icons.

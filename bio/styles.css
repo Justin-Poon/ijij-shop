@@ -366,3 +366,8 @@ button {
 .waitlist-banner b { font-weight: 700; }
 .waitlist-banner .wl-arrow { font-size: 18px; flex: none; }
 .waitlist-banner:hover { background: #520d27; }
+
+/* Contact email under the social icons (24 Dec) */
+.footer-email { margin: 4px 0 28px; text-align: center; font-size: 15px; }
+.footer-email a { color: inherit; text-decoration: none; display: inline-block; padding: 8px; }
+.footer-email a:hover { text-decoration: underline; }
