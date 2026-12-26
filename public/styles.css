@@ -88,6 +88,7 @@ body.v-b .cover-wrap { display: none; }
 .price { font-size: 1.45rem; font-weight: 700; color: var(--maroon); margin: 0; min-height: 1.5em; }
 .rating { display: inline-flex; align-items: center; gap: .35em; flex-wrap: wrap; margin: 6px 0 0; font-size: .95rem; color: var(--body); text-decoration: none; }
 .rating b { color: var(--ink); }
+.rating .sold { flex-basis: 100%; }
 .rating-stars { color: #c8891f; letter-spacing: 1px; }
 body.v-c .product > .rating { display: none; }
 .price .local { font-size: .9rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
