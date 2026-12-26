@@ -169,6 +169,7 @@ body.v-c .product > .rating { display: none; }
 .turnstile { display: flex; justify-content: center; height: 0; overflow: hidden; }
 .turnstile.show { height: auto; overflow: visible; margin: 0 0 10px; }
 .pay-error { color: var(--bad); font-size: .92rem; min-height: 1.2em; margin: 0 0 10px; }
+#pay-error:not(:empty), #express-error:not(:empty) { background: #fdf0ef; border: 1px solid #efc9c5; border-radius: 10px; padding: 12px 14px; font-size: 1rem; line-height: 1.45; }
 
 .purchase {
   display: block; width: 100%;

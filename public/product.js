@@ -184,7 +184,26 @@
   }
 
   const setPrice = (key, text) => document.querySelectorAll(`[data-price="${key}"]`).forEach((el) => (el.textContent = text));
-  const payError = (msg) => ($("pay-error").textContent = msg || "");
+  // What to tell a buyer when Stripe says no (Justin, 26 Dec): what happened, that they weren't charged, and what to do next.
+  // "Not charged" is only said when Stripe confirms the payment failed, never for a dropped connection.
+  // Suspected fraud, lost or stolen cards get the plain "declined" line on purpose.
+  function payFailMessage(error) {
+    const code = error?.code || "", decline = error?.decline_code || "";
+    const safe = "You haven't been charged.";
+    if (decline === "insufficient_funds") return `Your bank says there isn't enough in that account. ${safe} Try another card.`;
+    if (code === "expired_card" || decline === "expired_card") return `That card has expired. ${safe} Try another card.`;
+    if (/^(incorrect|invalid)_(cvc|number|zip|expiry)/.test(code) || /^(incorrect|invalid)_(cvc|number|zip|expiry)/.test(decline)) return `Some of the card details don't match. ${safe} Check them and try again.`;
+    if (code === "payment_intent_authentication_failure") return `Your bank couldn't confirm it was you. ${safe} Try again, or use another card.`;
+    if (code === "processing_error" || decline === "processing_error" || decline === "try_again_later") return `Something went wrong at the bank's end. ${safe} Wait a minute and try again.`;
+    if (error?.type === "card_error" || code === "card_declined" || code === "payment_intent_payment_attempt_failed") return `Your bank declined this payment, sorry! ${safe} Trying a different card usually works.`;
+    if (error?.type === "api_connection_error") return "The connection dropped. Check your email for a receipt before trying again.";
+    return error?.message || "That payment didn't go through. Please try again.";
+  }
+  const payError = (msg) => {
+    const el = $("pay-error");
+    el.textContent = msg || "";
+    if (msg) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
 
   // ---- Totals ------------------------------------------------------------------------
   async function refreshQuote() {
@@ -345,7 +364,7 @@
           confirmParams: { return_url: `${location.origin}/thanks`, payment_method_data: { billing_details: { name, email } } },
         });
         // Only reached if the payment failed; success redirects to /thanks.
-        throw new Error(error?.message || "Payment failed. Please try again.");
+        throw new Error(payFailMessage(error));
       } catch (err) {
         if (typeof e.paymentFailed === "function") e.paymentFailed({ reason: "fail" });
         exError(err.message);
@@ -396,7 +415,7 @@
         },
       });
       // Only reached if the payment failed; success redirects to /thanks.
-      throw new Error(error?.message || "Payment failed. Please try again.");
+      throw new Error(payFailMessage(error));
     } catch (err) {
       payError(err.message);
       state.busy = false;
