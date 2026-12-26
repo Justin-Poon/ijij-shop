@@ -371,6 +371,3 @@ button {
 .footer-email { margin: 4px 0 28px; text-align: center; font-size: 15px; }
 .footer-email a { color: inherit; text-decoration: none; display: inline-block; padding: 8px; }
 .footer-email a:hover { text-decoration: underline; }
-
-/* "5,000+ guides sold" under the guide's description (26 Dec) */
-.card-proof { margin: 6px 0 10px; font-size: 0.85rem; font-weight: 700; }
