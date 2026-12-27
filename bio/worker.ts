@@ -3,7 +3,7 @@
 //   - clicks on each outbound link (links are rewritten to /go/<label>, which logs and redirects)
 // Events go to the shop's D1 database; the dashboard is on shop.itsjustinjapan.com/admin.
 
-import { detectSource, isBot, melbourneDay, cleanCampaign } from "../src/analytics.ts";
+import { appOf, detectSource, isBot, melbourneDay, cleanCampaign } from "../src/analytics.ts";
 
 interface Env {
   ASSETS: Fetcher;
@@ -62,6 +62,8 @@ export default {
     const url = new URL(request.url);
     const bot = isBot(request.headers.get("User-Agent"));
     const src = url.searchParams.get("src") || url.searchParams.get("utm_source");
+    // TikTok / Instagram / ..., worked out here because the shop can't always see it (TikTok opens links in another browser).
+    const app = appOf(detectSource({ src, userAgent: request.headers.get("User-Agent"), referrer: request.headers.get("Referer") }));
     const campaign = cleanCampaign(url.searchParams.get("c") || url.searchParams.get("utm_campaign"));
 
     // Outbound click: /go/<label>
@@ -71,6 +73,7 @@ export default {
       let dest = LINKS[label];
       if (!dest) return Response.redirect(url.origin + "/", 302);
       if (!go) dest = "https://shop.itsjustinjapan.com/?src=link"; // the short link people typed for the waitlist: now the shop
+      if (app && label === "shop") dest = `https://shop.itsjustinjapan.com/?src=bio-${app}`;
       if (!bot && request.method === "GET") ctx.waitUntil(log(env, request, "click", go ? label : "waitlist-link", src, campaign).catch(() => {}));
       return new Response(null, { status: 302, headers: { Location: dest, "Cache-Control": "no-store" } });
     }
@@ -82,7 +85,7 @@ export default {
 
     // Point known outbound links at /go/<label>, carrying ?src= / ?c= so clicks keep their source.
     const carry = new URLSearchParams();
-    if (src) carry.set("src", src);
+    if (src || app) carry.set("src", src || app!);
     if (campaign) carry.set("c", campaign);
     const qs = carry.toString() ? `?${carry}` : "";
     const out = new HTMLRewriter()

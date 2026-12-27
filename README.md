@@ -64,6 +64,7 @@ A refund in Stripe automatically turns off that order's download links.
 Open `/admin` and enter the admin password (`ADMIN_TOKEN`). It shows unique visitors, checkouts started, orders, conversion rate and revenue for each traffic source, for today, 7, 30 or 90 days.
 
 - **How the source is decided:** a `?src=` (or `utm_source`) on the link wins. Otherwise the TikTok and Instagram in-app browsers are recognised automatically. Otherwise the referring site is used, or "direct".
+- **Bio page → shop (28 Dec):** the bio page works out the app and sends people on with `?src=bio-tiktok`, `?src=bio-instagram` etc. (`?src=bio` = app unknown). Needed because TikTok opens the shop in a separate browser.
 - **Clean bio links:** use `?src=tiktok` and `?src=ig`. Add `&c=reel-name` to compare individual posts (it's stored as the campaign).
 - **Attribution window:** the first source is remembered in the visitor's browser for 30 days, so someone who visits from TikTok and buys a few days later still counts for TikTok.
 - **What's stored:** no cookies and no personal data. Each visit is a row with the day, the source and a random visitor id (`events` table). Orders also record their source.

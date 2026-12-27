@@ -199,7 +199,7 @@
     </div>
     <div class="card" style="margin-top:14px">
       <h3>Sales by source</h3>
-      <p class="hint">Conversion = orders ÷ unique visitors from that source. Refunded orders are excluded. Add <code>?src=tiktok</code> or <code>?src=ig</code> to your bio links for the cleanest split.</p>
+      <p class="hint">Conversion = orders ÷ unique visitors from that source. Refunded orders are excluded. Since 28 Dec your bio page tells the shop which app each person came from; before that they all show as "Bio link (app unknown)".</p>
       <div class="wrap"><table>
         <thead><tr><th>Source</th><th>Visitors</th><th class="hide-m">Started checkout</th><th>Orders</th><th>Conversion</th><th>Revenue</th><th class="hide-m">Took 21-day</th></tr></thead>
         <tbody id="rows"></tbody>
@@ -297,7 +297,7 @@
   const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format((c || 0) / 100);
   const pct = (x) => (x == null ? "–" : (x * 100).toFixed(1) + "%");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const label = (s) => ({ tiktok: "TikTok", instagram: "Instagram", direct: "Direct / unknown", bio: "Bio page", link: "Typed link", "bio-waitlist": "Old waitlist link", test: "Test order", unknown: "Before tracking", facebook: "Facebook", youtube: "YouTube", search: "Search", email: "Email" })[s] || s.replace(/^other:/, "");
+  const label = (s) => ({ tiktok: "TikTok", instagram: "Instagram", direct: "Direct / unknown", bio: "Bio link (app unknown)", "bio-tiktok": "TikTok (bio link)", "bio-instagram": "Instagram (bio link)", "bio-threads": "Threads (bio link)", "bio-facebook": "Facebook (bio link)", "bio-youtube": "YouTube (bio link)", "bio-pinterest": "Pinterest (bio link)", "bio-search": "Google search (bio link)", link: "Typed link", "bio-waitlist": "Old waitlist link", test: "Test order", unknown: "Before tracking", facebook: "Facebook", youtube: "YouTube", search: "Search", email: "Email" })[s] || s.replace(/^other:/, "");
   let days = 30, range = "30d", bioDays = 30;
   try { range = localStorage.getItem("ijij-admin-range") || "30d"; } catch {}
   const RANGE_LABEL = { today: "Today", yesterday: "Yesterday", "7d": "Last 7 days", "30d": "Last 30 days", month: "This month", year: "This year", all: "All time" };

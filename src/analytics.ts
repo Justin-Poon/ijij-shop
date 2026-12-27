@@ -39,11 +39,21 @@ export function detectSource(opts: { src?: string | null; userAgent?: string | n
   if (!host) return "direct";
   if (/(^|\.)tiktok\.com$/.test(host)) return "tiktok";
   if (/(^|\.)instagram\.com$/.test(host)) return "instagram";
+  if (/(^|\.)threads\.(com|net)$/.test(host)) return "threads";
   if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
   if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return "youtube";
   if (/(^|\.)pinterest\./.test(host)) return "pinterest";
   if (/(^|\.)(google|bing|duckduckgo)\./.test(host)) return "search";
   return `other:${host.slice(0, 50)}`;
+}
+
+/**
+ * The app a bio-page visitor came from (tiktok, instagram...), or null when we only know "direct" or some other site.
+ * The bio page passes it on to the shop as ?src=bio-<app>: TikTok opens the shop in a separate browser, where the app can't be
+ * recognised any more (Justin, 28 Dec).
+ */
+export function appOf(source: string): string | null {
+  return ["tiktok", "instagram", "threads", "facebook", "youtube", "pinterest", "search"].includes(source) ? source : null;
 }
 
 export function isBot(userAgent: string | null): boolean {

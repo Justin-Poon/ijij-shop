@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectSource, isBot, melbourneDay, normaliseSource } from "../src/analytics.ts";
+import { appOf, detectSource, isBot, melbourneDay, normaliseSource } from "../src/analytics.ts";
 
 const TIKTOK_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_36.5.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en";
 const IG_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22A3354 Instagram 350.0.0.0.0 (iPhone15,2; iOS 18_0; en_AU)";
@@ -41,4 +41,12 @@ test("bots are skipped", () => {
 test("days are counted in Melbourne time", () => {
   // 20:00 UTC on 18 Nov is 07:00 on 19 Nov in Melbourne (AEDT, UTC+11)
   assert.equal(melbourneDay(new Date("2026-11-18T20:00:00Z")), "2026-11-19");
+});
+
+test("the bio page passes on known apps only", () => {
+  assert.equal(appOf("tiktok"), "tiktok");
+  assert.equal(appOf("instagram"), "instagram");
+  assert.equal(appOf("direct"), null);
+  assert.equal(appOf("other:itsjustinjapan.com"), null);
+  assert.equal(normaliseSource("bio-tiktok"), "bio-tiktok");
 });
