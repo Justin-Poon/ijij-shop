@@ -20,7 +20,7 @@ import { onRequestPost as discount } from "../functions/api/discount.ts";
 import { onRequestGet as unsubscribe } from "../functions/unsubscribe.ts";
 import { onRequestGet as adminWaitlist } from "../functions/api/admin/waitlist.ts";
 import { onRequestGet as adminBio, onRequestPost as adminBioPost } from "../functions/api/admin/bio.ts";
-import { onRequestGet as download } from "../functions/download/[token].ts";
+import { onRequestGet as download, onRequestGetFile as downloadFile } from "../functions/download/[token].ts";
 import { onRequestGet as refreshPage, onRequestPost as refreshPost } from "../functions/download/refresh.ts";
 import { adminLogin, adminLogout, withAdminCookie } from "./admin-session.ts";
 
@@ -52,6 +52,9 @@ const ROUTES: [method: string, path: string | RegExp, handler: Handler][] = [
   ["GET", "/download/refresh", refreshPage],
   ["POST", "/download/refresh", refreshPost],
   ["GET", /^\/download\/([^/]+)$/, download],
+  ["HEAD", /^\/download\/([^/]+)$/, download],
+  ["GET", /^\/download\/([^/]+)\/file$/, downloadFile],
+  ["HEAD", /^\/download\/([^/]+)\/file$/, downloadFile],
 ];
 
 export default {

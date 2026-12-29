@@ -16,7 +16,7 @@ Countdown in Life OS (project "Launch the v2 guide"). No waitlist (dropped 6 Dec
 - Stripe live: US$40 bundle `price_1UfTzlAg0KVyXnxV0cWRA5fd`, US$10 upgrade `price_1UeOGmAg0KVyXnxVOLfnipdc` (hidden until the
   `PLANNER_21_URL` secret is set), JAPLAN10, webhook `we_1Ue7BQAg0KVyXnxVL1OMBtNn` → https://shop.itsjustinjapan.com/api/stripe-webhook.
 - Worker secrets: STRIPE_*, ADMIN_TOKEN (admin + resend tool), RESEND_API_KEY, TURNSTILE_SECRET, PLANNER_14_URL.
-- Guide PDF in R2 `ijij-shop-files` as `japan-the-complete-guide.pdf`. Downloads: 60 days, 30 downloads, refresh page at /download/refresh.
+- Guide PDF in R2 `ijij-shop-files` as `japan-the-complete-guide.pdf`. Downloads: 60 days, 200 downloads, refresh page at /download/refresh.
 - Replies: hello@itsjustinjapan.com is a Namecheap Private Email mailbox.
 - Guide fixes are logged in `ijij-guide-builder/GUIDE_CHANGES.md`.
 

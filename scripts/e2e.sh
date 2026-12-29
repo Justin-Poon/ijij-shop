@@ -91,7 +91,10 @@ ROW=$(npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --c
 [[ "$ROW" == *'"marketing": 1'* && "$ROW" == *'"promo_code": "JAPLAN10"'* && "$ROW" == *'"amount_total": 3510'* ]] && pass "order saved with opt-in, code and amount" || fail "row: $ROW"
 
 # 3. Download the PDF
-curl -sf "$DL" -o /tmp/ijij-dl.pdf && cmp -s /tmp/ijij-dl.pdf /tmp/ijij-guide.pdf && pass "PDF downloads" || fail "download"
+H=$(curl -sf "$DL"); [[ "$H" == *"Read it in your browser"* && "$H" == *"/file"* ]] && pass "download link opens the guide page" || fail "download page"
+R1=$(curl -s -o /tmp/ijij-part -w '%{http_code}' -H 'Range: bytes=0-9' "$DL/file?view=1"); [[ "$R1" == 206 && $(cat /tmp/ijij-part) == $(head -c 10 /tmp/ijij-guide.pdf) ]] && pass "PDF opens in pieces (iPhone)" || fail "range $R1"
+[[ $(curl -sI "$DL/file?view=1") == *"inline"* ]] && pass "read-in-browser shows the PDF, not a download" || fail "inline"
+curl -sf "$DL/file" -o /tmp/ijij-dl.pdf && cmp -s /tmp/ijij-dl.pdf /tmp/ijij-guide.pdf && pass "PDF downloads" || fail "download"
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/download/$(printf 'a%.0s' {1..48})")
 [[ "$CODE" == 404 ]] && pass "unknown download link is 404" || fail "bad token code $CODE"
 
@@ -125,7 +128,7 @@ H=$(curl -sf -X POST "$SITE/download/refresh" --data-urlencode "email=Buyer1@Exa
 BODY="{\"id\":\"evt_3\",\"type\":\"charge.refunded\",\"data\":{\"object\":{\"payment_intent\":\"$PI\"}}}"
 curl -sf -X POST "$SITE/api/stripe-webhook" -H "Stripe-Signature: $(sign "$BODY")" --data-binary "$BODY" >/dev/null
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$NEW")
-[[ "$CODE" == 410 ]] && pass "refund disables the download" || fail "after refund code $CODE"
+[[ "$CODE" == 410 && $(curl -s -o /dev/null -w '%{http_code}' "$DL/file") == 410 ]] && pass "refund disables the download" || fail "after refund code $CODE"
 CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/order?payment_intent=$PI&payment_intent_client_secret=$SECRET")
 [[ "$CODE" == 410 ]] && pass "refunded order shows as refunded" || fail "refunded order code $CODE"
 

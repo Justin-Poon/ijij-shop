@@ -54,7 +54,8 @@ Prices live in Stripe, not in code. To change one, add a new Price in the Stripe
 | `POST /api/stripe-webhook` | Stripe events: `payment_intent.succeeded`, `charge.refunded` |
 | `GET /thanks` | Thank-you page with the downloads (Stripe adds the payment details to the URL) |
 | `GET /api/order` | Used by the thank-you page |
-| `GET /download/:token` | The PDF, if the link is valid (60 days, 15 downloads by default) |
+| `GET /download/:token` | "Your guide is downloading" page, if the link is valid (60 days, 200 downloads): starts the download, plus a button to read it in the browser |
+| `GET /download/:token/file` | The PDF itself (`?view=1` opens it in the browser instead of saving it) |
 | `POST /api/admin/resend` | `Authorization: Bearer <ADMIN_TOKEN>`, body `{"email": "..."}`. Fresh link + email for a customer |
 
 A refund in Stripe automatically turns off that order's download links.
