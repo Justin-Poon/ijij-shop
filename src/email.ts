@@ -23,6 +23,8 @@ export function deliveryEmail(env: Env, d: Delivery) {
     "",
     "Any problems, just reply to this email.",
     "",
+    `Once you've had a chance to use it, I'd love to hear what you think. It helps the next person planning their first trip: ${env.SITE_URL}/review`,
+    "",
     "Justin",
     "@itsjustinjapan",
   ].join("\n");
@@ -38,6 +40,7 @@ ${link(d.downloadUrl, "Download the guide (PDF)")}
 ${d.planners.map((p) => link(p.url, `Open the ${p.label.replace(" (Canva template)", "")}`)).join("\n")}
 <p style="font-size:14px;line-height:1.5;color:#6b5d60">${escapeHtml(linkNote)} The planner links open a copy of the Canva template in your own Canva account to edit.</p>
 <p style="font-size:14px;line-height:1.5;color:#6b5d60">Any problems, just reply to this email.</p>
+<p style="font-size:14px;line-height:1.5;color:#6b5d60">Once you've had a chance to use it, I'd love to hear what you think. It helps the next person planning their first trip. <a href="${escapeHtml(env.SITE_URL)}/review" style="color:#7a1f2b">Leave a quick review</a></p>
 <p style="font-size:16px">Justin<br><span style="color:#6b5d60">@itsjustinjapan</span></p>
 </div></body></html>`;
 

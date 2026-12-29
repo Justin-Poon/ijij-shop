@@ -48,6 +48,7 @@ export const onRequestGet: PagesFunction<Env, "token"> = async ({ params, env })
 <p><b>Where did it go?</b> Look for “Japan - the complete guide” in your Downloads. On an iPhone, that's in the Files app. It's about 20 MB, so give it a minute if your internet is slow.</p>
 <p class="muted">Opened this inside Instagram, TikTok or your email app and nothing's happening? Open this page in Safari or Chrome instead.</p>
 <p class="muted">Still stuck? Email me at <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> and I'll send it to you.</p>
+<p><b>Had a chance to use it?</b> I'd love to hear what you think, and it helps the next person planning their first trip. <a href="/review">Leave a quick review</a></p>
 <script>
 (function () {
   if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Line\\//i.test(navigator.userAgent)) return;

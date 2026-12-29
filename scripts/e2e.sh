@@ -91,7 +91,7 @@ ROW=$(npx wrangler d1 execute ijij-shop --local --persist-to "$STATE" --json --c
 [[ "$ROW" == *'"marketing": 1'* && "$ROW" == *'"promo_code": "JAPLAN10"'* && "$ROW" == *'"amount_total": 3510'* ]] && pass "order saved with opt-in, code and amount" || fail "row: $ROW"
 
 # 3. Download the PDF
-H=$(curl -sf "$DL"); [[ "$H" == *"Read it in your browser"* && "$H" == *"/file"* ]] && pass "download link opens the guide page" || fail "download page"
+H=$(curl -sf "$DL"); [[ "$H" == *"Read it in your browser"* && "$H" == *"/file"* && "$H" == *'href="/review"'* ]] && pass "download link opens the guide page" || fail "download page"
 R1=$(curl -s -o /tmp/ijij-part -w '%{http_code}' -H 'Range: bytes=0-9' "$DL/file?view=1"); [[ "$R1" == 206 && $(cat /tmp/ijij-part) == $(head -c 10 /tmp/ijij-guide.pdf) ]] && pass "PDF opens in pieces (iPhone)" || fail "range $R1"
 [[ $(curl -sI "$DL/file?view=1") == *"inline"* ]] && pass "read-in-browser shows the PDF, not a download" || fail "inline"
 curl -sf "$DL/file" -o /tmp/ijij-dl.pdf && cmp -s /tmp/ijij-dl.pdf /tmp/ijij-guide.pdf && pass "PDF downloads" || fail "download"
