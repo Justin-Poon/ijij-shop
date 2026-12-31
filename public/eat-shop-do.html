@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eat, shop, do: my Japan guide, area by area | itsjustinjapan</title>
+<meta name="description" content="Where to eat, what to buy and what to do in 28 areas of Japan, with maps and walks. By itsjustinjapan.">
+<meta property="og:title" content="Eat, shop, do: my Japan guide, area by area">
+<meta property="og:description" content="Where to eat, what to buy and what to do in 28 areas of Japan, with maps and walks.">
+<meta property="og:image" content="https://shop.itsjustinjapan.com/eat/og.jpg">
+<meta property="og:url" content="https://shop.itsjustinjapan.com/eat-shop-do">
+<link rel="canonical" href="https://shop.itsjustinjapan.com/eat-shop-do">
+<link rel="icon" href="/brand/profile.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://js.stripe.com/v3/" defer></script>
+</head>
+<!-- Eat, shop, do (31 Dec). Runs on the same product.js as the main page; data-product tells it which guide this is. -->
+<body data-product="eat">
+<div class="store">
+  <aside class="creator">
+    <a href="/"><img class="avatar" src="/brand/profile.svg" alt="itsjustinjapan shop"></a>
+    <div>
+      <p class="creator-name">itsjustinjapan</p>
+      <p class="creator-bio">Your Japan travel guide</p>
+    </div>
+  </aside>
+
+  <main class="product">
+    <div class="cover-wrap"><img class="cover-img" src="/eat/cover.webp" width="900" height="1273" alt="The cover of Eat, shop, do: drawings of ramen, a camera, a gift and a train on dark red"></div>
+
+    <h1 class="title eat-title">Eat, <i>shop,</i> do</h1>
+    <p class="price" data-price="eat-alone">&nbsp;</p>
+    <p class="muted" style="margin:2px 0 0">Or <b data-price="eat-both"></b> with my main Japan guide and 14-day planner.</p>
+    <a class="btn jump" href="#checkout">Get the guide</a>
+
+    <hr>
+
+    <div class="desc">
+      <p>You've booked the flights. Now, where do you actually go?</p>
+      <p>This is my <strong>134-page guide to eating, shopping and exploring in Japan</strong>, area by area. Pick the areas that sound like you, see what's worth your money, and follow the map.</p>
+
+      <h2>Have a look inside</h2>
+      <div class="peek" tabindex="0" aria-label="Real pages from the guide">
+        <figure><img src="/eat/page-19.webp" width="868" height="1228" alt="Five Japanese kitchen knives and what each is for" loading="lazy"><figcaption>Which knife to buy, and where to try one first</figcaption></figure>
+        <figure><img src="/eat/page-36.webp" width="868" height="1228" alt="A map of Asakusa with a suggested walk" loading="lazy"><figcaption>Asakusa, with the stops in walking order</figcaption></figure>
+        <figure><img src="/eat/page-11.webp" width="868" height="1228" alt="Japanese shops on a graph from cheap to expensive" loading="lazy"><figcaption>Daiso, MUJI, Loft and more on one graph</figcaption></figure>
+        <figure><img src="/eat/page-6.webp" width="868" height="1228" alt="Overhyped places beside better ones" loading="lazy"><figcaption>What's overhyped, and what I'd do instead</figcaption></figure>
+        <figure><img src="/eat/page-28.webp" width="868" height="1228" alt="A chart that helps you decide what to eat" loading="lazy"><figcaption>For when everyone's hungry and nobody can decide</figcaption></figure>
+        <figure><img src="/eat/page-8.webp" width="868" height="1228" alt="Tokyo's areas on a graph from calm to busy" loading="lazy"><figcaption>Which bit of Tokyo is you?</figcaption></figure>
+        <figure><img src="/eat/page-59.webp" width="868" height="1228" alt="The first page on Harajuku and Omotesando" loading="lazy"><figcaption>How every area starts: what to come for, and when to skip it</figcaption></figure>
+      </div>
+
+      <h2>How it helps</h2>
+      <ul class="eat-points">
+        <li><b>You'll pick areas you like.</b> All 28 are rated for food, shops, sights, calm and nights out, so you can skip the ones that aren't you.</li>
+        <li><b>You'll know what to buy.</b> Clothes, denim, glasses, beauty, knives, bowls, stationery, matcha: what to look for, and which shop to go to.</li>
+        <li><b>You'll eat well.</b> Ramen, sushi, skewers and department store food halls, explained before you're standing at the counter.</li>
+        <li><b>You won't zig-zag.</b> The maps put the stops in walking order, and more than 400 links open straight in Google Maps.</li>
+        <li><b>You'll skip the overhyped stuff.</b> Every area has something to skip, and what I'd do instead.</li>
+      </ul>
+
+      <h2>The areas</h2>
+      <p class="areas"><b>Tokyo (17):</b> Asakusa and Skytree, Kappabashi and Kuramae, Ueno and Yanaka, Akihabara, Tokyo Station and Jimbocho, Ginza and Tsukiji, Shibuya, Harajuku and Omotesando, Shinjuku, Shimokitazawa and Setagaya, Nakameguro and Daikanyama, Roppongi and Tokyo Tower, Ikebukuro and Harry Potter, Nakano and Koenji, Kichijoji, Kagurazaka and Kiyosumi, Tokyo Bay and day trips</p>
+      <p class="areas"><b>Kyoto (5):</b> Arashiyama, Gion and Higashiyama, Downtown, Northern Kyoto, Fushimi and Uji</p>
+      <p class="areas"><b>Osaka (4):</b> Namba, Shinsaibashi and Horie, Shinsekai and Tennoji, Umeda and the castle, Osaka Bay and further out</p>
+      <p class="areas"><b>Plus</b> Hakone and Nara</p>
+      <p class="digital"><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>Digital download: a 134-page PDF, about 25 MB.</p>
+    </div>
+
+    <hr>
+
+    <form class="checkout" id="checkout" novalidate>
+      <h2>Grab your copy</h2>
+
+      <fieldset class="picks">
+        <legend>What would you like?</legend>
+        <label class="pick"><input type="radio" name="pick" value="eat" id="pick-eat" checked><span><b>Eat, shop, do</b>Where to eat, shop and explore</span><b data-price="eat-alone"></b></label>
+        <label class="pick"><input type="radio" name="pick" value="both" id="pick-both"><span><b>Both guides + 14-day planner</b>Adds my main guide: what to book, money, trains, and a day-by-day plan</span><b><span data-price="eat-both"></span><small data-eat-save></small></b></label>
+      </fieldset>
+
+      <input class="field" id="name" name="name" autocomplete="name" placeholder="Enter your name" required>
+      <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required>
+      <label class="consent"><input type="checkbox" id="marketing"> Send me Japan tips and new guides by email</label>
+
+      <label class="label" for="code">Discount code</label>
+      <div class="code-row">
+        <input class="field" id="code" placeholder="Enter promo code here" autocapitalize="characters" autocomplete="off">
+        <button type="button" id="apply">Apply</button>
+      </div>
+      <p class="code-msg" id="code-msg" aria-live="polite"></p>
+
+      <div class="lines">
+        <div class="line" id="line-guide" hidden><span>Japan guide + 14-day planner</span><span class="dots"></span><span id="sum-guide"></span></div>
+        <div class="line" id="line-eat" hidden><span>Eat, shop, do</span><span class="dots"></span><span id="sum-eat"></span></div>
+        <div class="line" id="line-upgrade" hidden><span>21-day planner</span><span class="dots"></span><span id="sum-upgrade"></span></div>
+        <div class="line" id="line-discount" hidden><span>Discount</span><span class="dots"></span><span id="discount"></span></div>
+        <div class="line total"><span>Total:</span><span class="dots"></span><span id="total">&nbsp;</span></div>
+      </div>
+
+      <div id="payment-element" class="payment"></div>
+      <p class="pay-error" id="pay-error" role="alert"></p>
+      <div id="turnstile" class="turnstile"></div>
+
+      <button class="purchase" id="purchase" type="submit" disabled>Purchase</button>
+      <p class="secure"><span class="ic" style="--i:url(/icons/lock.svg)"></span>Secure payment with Stripe</p>
+      <noscript><p class="pay-error">Please turn on JavaScript to check out.</p></noscript>
+    </form>
+
+    <hr>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Fair questions</h2>
+      <details><summary>Do I need your main guide too?</summary>
+        <p>No, this one works on its own. They cover different things: <a href="/">my main guide</a> is how to do Japan (what to book, money, trains, where to stay) and comes with a 14-day plan. This one is where to eat, shop and explore once you're there.</p>
+        <p>First trip? The two together make the most sense.</p></details>
+      <details><summary>I've already got your main guide</summary>
+        <p>Then you only need this one. Pick "Eat, shop, do" above.</p></details>
+      <details><summary>How do I get it?</summary>
+        <p>The moment you pay, it lands in your inbox as a download link. The link is on the thank-you page too, in case your inbox is being slow.</p></details>
+      <details><summary>Can I read it on my phone?</summary>
+        <p>Yes. It's a PDF, so it opens on any phone, tablet or computer. Page numbers are links, so you can jump around, and "Map" next to a place opens Google Maps.</p></details>
+      <details><summary>Did anyone pay to be in it?</summary>
+        <p>Nope. Nobody paid to be in this guide.</p></details>
+      <details><summary>Is it up to date?</summary>
+        <p>I checked prices and opening hours in December 2026, on official websites where I could. Things change, so have a quick look at Google Maps before you go.</p></details>
+      <details><summary>What if it's not for me?</summary>
+        <p>Read it for a week. If it doesn't make planning your trip easier, email <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> within 7 days of buying and I'll refund you. The <a href="/policies#refunds">refund policy</a> has the details.</p></details>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <nav><a href="/policies#contact">Contact</a><a href="/policies#refunds">Refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></nav>
+  © itsjustinjapan
+</footer>
+
+<script src="/product.js" defer></script>
+</body>
+</html>

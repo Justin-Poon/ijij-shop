@@ -12,6 +12,8 @@ export interface OrderRow {
   email: string;
   name: string | null;
   has_21: number;
+  has_guide: number;
+  has_eat: number;
   amount_total: number;
   currency: string;
   discount: number;
@@ -26,9 +28,13 @@ export interface OrderRow {
   refunded_at: string | null;
 }
 
+export interface GuideFile { kind: "guide" | "eat"; label: string; url: string }
+
 export interface Delivery {
   order: OrderRow;
+  /** The main guide's link, or the only guide's. */
   downloadUrl: string;
+  files: GuideFile[];
   planners: { label: string; url: string }[];
 }
 
@@ -38,6 +44,8 @@ export interface Purchase {
   email: string;
   name: string | null;
   has21: boolean;
+  hasGuide: boolean;
+  hasEat: boolean;
   amount: number;
   currency: string;
   /** The order in US cents, for adding up in the stats. Null on orders from before local-currency charging. */
@@ -63,6 +71,8 @@ export function purchaseFromIntent(pi: PaymentIntent): Purchase | null {
     email: email.toLowerCase(),
     name: m.name || null,
     has21: m.upgrade === "1",
+    hasGuide: m.guide !== "0", // payments from before the second guide have neither flag: they are the main guide
+    hasEat: m.eat === "1",
     amount: pi.amount,
     currency: pi.currency,
     amountUsd: m.usd_total && Number.isFinite(Number(m.usd_total)) ? Number(m.usd_total) : pi.currency.toLowerCase() === "usd" ? pi.amount : null,
@@ -76,14 +86,15 @@ export function purchaseFromIntent(pi: PaymentIntent): Purchase | null {
   };
 }
 
-export function plannersFor(env: Env, has21: boolean) {
+export function plannersFor(env: Env, has21: boolean, hasGuide = true) {
+  if (!hasGuide) return [];
   const list = [{ label: "14-day Japan planner (Canva template)", url: env.PLANNER_14_URL }];
   if (has21) list.push({ label: "21-day Japan planner (Canva template)", url: env.PLANNER_21_URL });
   // Never send a broken link: skip any planner whose URL isn't configured yet.
   return list.filter((p) => typeof p.url === "string" && /^https:\/\//.test(p.url));
 }
 
-export async function issueDownloadToken(env: Env, orderId: string): Promise<string> {
+export async function issueDownloadToken(env: Env, orderId: string, fileKey: string = env.GUIDE_KEY): Promise<string> {
   const token = randomToken();
   // DOWNLOAD_DAYS / DOWNLOAD_MAX of "0" mean the link never expires / has no download limit
   // (Justin, 6 Dec: "the download link should work forever"). A refund still switches the link off.
@@ -94,16 +105,16 @@ export async function issueDownloadToken(env: Env, orderId: string): Promise<str
     `INSERT INTO download_tokens (token, order_id, file_key, expires_at, max_downloads, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   )
-    .bind(token, orderId, env.GUIDE_KEY, expires.toISOString(), Number(env.DOWNLOAD_MAX ?? "0"), now.toISOString())
+    .bind(token, orderId, fileKey, expires.toISOString(), Number(env.DOWNLOAD_MAX ?? "0"), now.toISOString())
     .run();
   return token;
 }
 
-async function latestToken(env: Env, orderId: string): Promise<string | null> {
+async function latestToken(env: Env, orderId: string, kind: GuideFile["kind"]): Promise<string | null> {
   const row = await env.DB.prepare(
-    `SELECT token FROM download_tokens WHERE order_id = ? ORDER BY created_at DESC LIMIT 1`,
+    `SELECT token FROM download_tokens WHERE order_id = ? AND file_key ${kind === "eat" ? "=" : "!="} ? ORDER BY created_at DESC LIMIT 1`,
   )
-    .bind(orderId)
+    .bind(orderId, env.EAT_KEY ?? "")
     .first<{ token: string }>();
   return row?.token ?? null;
 }
@@ -112,27 +123,51 @@ export function downloadUrl(env: Env, token: string) {
   return `${env.SITE_URL}/download/${token}`;
 }
 
+/** A download link for each guide in the order. `fresh` makes new links (a resend); otherwise the existing ones are reused. */
+export async function filesFor(env: Env, order: Pick<OrderRow, "id" | "has_guide" | "has_eat">, fresh: boolean): Promise<GuideFile[]> {
+  const want: { kind: GuideFile["kind"]; label: string; key: string }[] = [];
+  if (order.has_guide) want.push({ kind: "guide", label: "Japan: the complete guide (PDF)", key: env.GUIDE_KEY });
+  if (order.has_eat && env.EAT_KEY) want.push({ kind: "eat", label: "Eat, shop, do (PDF)", key: env.EAT_KEY });
+  const files: GuideFile[] = [];
+  for (const w of want) {
+    const token = (fresh ? null : await latestToken(env, order.id, w.kind)) ?? (await issueDownloadToken(env, order.id, w.key));
+    files.push({ kind: w.kind, label: w.label, url: downloadUrl(env, token) });
+  }
+  return files;
+}
+
+/** Everything in an order, with links that work. */
+export async function deliveryFor(env: Env, order: OrderRow, fresh: boolean): Promise<Delivery> {
+  const files = await filesFor(env, order, fresh);
+  return { order, downloadUrl: files[0]?.url ?? "", files, planners: plannersFor(env, order.has_21 === 1, order.has_guide === 1) };
+}
+
+/**
+ * The orders to resend for an email address: the newest one with each guide in it. Someone who bought the two guides
+ * separately gets both, not only whichever they bought last.
+ */
+export async function ordersToResend(env: Env, email: string): Promise<OrderRow[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM orders WHERE lower(email) = ? AND refunded_at IS NULL ORDER BY created_at DESC`,
+  ).bind(email.toLowerCase()).all<OrderRow>();
+  const guide = results.find((o) => o.has_guide), eat = results.find((o) => o.has_eat);
+  return results.filter((o) => o === guide || o === eat);
+}
+
 /**
  * Record the order (once), make sure it has a download link, and send the email (once).
  */
 export async function fulfil(env: Env, p: Purchase): Promise<Delivery> {
   const inserted = await env.DB.prepare(
-    `INSERT OR IGNORE INTO orders (id, email, name, has_21, amount_total, currency, discount, promo_code, marketing, source, visitor, campaign, variant, payment_intent, created_at, amount_usd)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO orders (id, email, name, has_21, amount_total, currency, discount, promo_code, marketing, source, visitor, campaign, variant, payment_intent, created_at, amount_usd, has_guide, has_eat)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(p.id, p.email, p.name, p.has21 ? 1 : 0, p.amount, p.currency, p.discount, p.promoCode, p.marketing ? 1 : 0, p.source, p.visitor, p.campaign, p.variant, p.id, new Date().toISOString(), p.amountUsd)
+    .bind(p.id, p.email, p.name, p.has21 ? 1 : 0, p.amount, p.currency, p.discount, p.promoCode, p.marketing ? 1 : 0, p.source, p.visitor, p.campaign, p.variant, p.id, new Date().toISOString(), p.amountUsd, p.hasGuide ? 1 : 0, p.hasEat ? 1 : 0)
     .run();
 
-  // Only the call that created the order creates its first token.
-  let token = inserted.meta.changes === 1 ? await issueDownloadToken(env, p.id) : await latestToken(env, p.id);
-  if (!token) token = await issueDownloadToken(env, p.id);
-
   const order = (await env.DB.prepare(`SELECT * FROM orders WHERE id = ?`).bind(p.id).first<OrderRow>())!;
-  const delivery: Delivery = {
-    order,
-    downloadUrl: downloadUrl(env, token),
-    planners: plannersFor(env, order.has_21 === 1),
-  };
+  // Only the call that created the order makes its first links; later calls reuse them.
+  const delivery = await deliveryFor(env, order, inserted.meta.changes === 1);
 
   if (!order.emailed_at && !order.refunded_at) {
     // Claim the send so a concurrent call doesn't send a second copy.

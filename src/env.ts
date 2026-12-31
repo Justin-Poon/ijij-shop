@@ -8,6 +8,12 @@ export interface Env {
   DOWNLOAD_DAYS: string;
   DOWNLOAD_MAX: string;
   GUIDE_KEY: string;
+  /** Eat, shop, do (the second guide). Sold only while EAT_LIVE is "1"; ?preview=eat shows it before then, without selling it. */
+  EAT_LIVE?: string;
+  EAT_KEY?: string;
+  /** Prices in US cents: added to an order with the main guide, and on its own. */
+  EAT_PRICE_ADDON?: string;
+  EAT_PRICE_ALONE?: string;
 
   // Secrets (set with `wrangler pages secret put` or in .dev.vars)
   STRIPE_SECRET_KEY: string;

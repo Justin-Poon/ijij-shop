@@ -1,7 +1,7 @@
 // GET /api/config -> prices and the Stripe publishable key for the product page.
 
 import type { Env } from "../../src/env.ts";
-import { quote, upgradeAvailable } from "../../src/pricing.ts";
+import { eatLive, eatPrices, quote, upgradeAvailable } from "../../src/pricing.ts";
 import { formatMoney, json } from "../../src/util.ts";
 import { StripeError } from "../../src/stripe.ts";
 import { chargeCurrencyFor, currencyFor, formatLocal, localCents, usdRates } from "../../src/localprice.ts";
@@ -33,12 +33,16 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
     const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
     let local: { currency: string; display: string; was: string | null } | null = null;
     const wasCents = Number(env.PRICE_WAS);
+    // Eat, shop, do: with the main guide, on its own, and the two together. Null until it's on sale (?preview=eat shows it early).
+    const live = eatLive(env), usdEat = live || new URL(request.url).searchParams.get("preview") === "eat" ? eatPrices(env) : null;
+    let eatAmounts = usdEat;
     if (base.currency.toLowerCase() === "usd") {
       const charge = chargeCurrencyFor(country), cur = charge ?? currencyFor(country);
       const rate = cur ? (await usdRates(waitUntil))?.[cur] : undefined;
       if (cur && rate && rate > 0) {
         if (charge) {
           const amount = localCents(base.bundle.amount, rate);
+          if (usdEat) eatAmounts = { addOn: localCents(usdEat.addOn, rate), alone: localCents(usdEat.alone, rate) };
           const upgrade = base.upgrade.amount > 0 ? localCents(base.upgrade.amount, rate) : 0;
           base = { ...base, currency: charge.toLowerCase(),
             bundle: { amount, display: formatMoney(amount, charge), was: wasCents > base.bundle.amount ? formatMoney(localCents(wasCents, rate), charge) : null },
@@ -48,7 +52,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
         }
       }
     }
-    return json({ ...base, country, local }, 200, { "Cache-Control": "private, max-age=300" });
+    const cur = base.currency, price = (amount: number) => ({ amount, display: formatMoney(amount, cur) });
+    const eat = eatAmounts && eatAmounts.addOn > 0 && eatAmounts.alone > 0 ? {
+      live, addOn: price(eatAmounts.addOn), alone: price(eatAmounts.alone), both: price(base.bundle.amount + eatAmounts.addOn),
+      save: eatAmounts.alone > eatAmounts.addOn ? price(eatAmounts.alone - eatAmounts.addOn) : null,
+    } : null;
+    return json({ ...base, eat, country, local }, 200, { "Cache-Control": "private, max-age=300" });
   } catch (err) {
     console.error("config failed", err);
     // Stripe's own message (keys are masked by Stripe) helps diagnose setup problems.

@@ -3,7 +3,7 @@
 // with Stripe.js. The amount is always worked out here, never taken from the browser.
 
 import type { Env } from "../../src/env.ts";
-import { quoteFor } from "../../src/pricing.ts";
+import { cleanItems, eatLive, quoteFor } from "../../src/pricing.ts";
 import { createPaymentIntent, StripeError } from "../../src/stripe.ts";
 import { json } from "../../src/util.ts";
 import { allowed, cleanCampaign, cleanVisitor, detectSource, normaliseSource, recordEvent, turnstileOk, cleanVariant } from "../../src/analytics.ts";
@@ -16,6 +16,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     email?: string;
     marketing?: boolean;
     upgrade?: boolean;
+    eat?: boolean; // Eat, shop, do
+    guide?: boolean; // false = Eat, shop, do on its own
     code?: string;
     source?: string;
     visitor?: string;
@@ -33,6 +35,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   if (!name) return json({ error: "Please enter your name." }, 400);
   if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email." }, 400);
 
+  const items = cleanItems(b);
+  if (items.eat && !eatLive(env)) return json({ error: "Eat, shop, do isn't on sale yet." }, 400);
+
   const source =
     normaliseSource(b.source) ?? detectSource({ userAgent: request.headers.get("User-Agent"), referrer: request.headers.get("Referer") });
   const visitor = cleanVisitor(b.visitor);
@@ -40,7 +45,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   const variant = cleanVariant(b.variant);
 
   try {
-    const q = await quoteFor(env, request, { upgrade: !!b.upgrade, code: b.code, want: { currency: b.currency, total: b.total } }, waitUntil);
+    const q = await quoteFor(env, request, { ...items, code: b.code, want: { currency: b.currency, total: b.total } }, waitUntil);
     if (b.code?.trim() && q.codeError) return json({ error: q.codeError }, 400);
 
     const pi = await createPaymentIntent(env, {
@@ -48,12 +53,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       currency: q.currency,
       automatic_payment_methods: { enabled: true },
       receipt_email: email,
-      description: q.upgrade ? "Japan guide + 14 & 21-day planners" : "Japan guide + 14-day planner",
+      description: [items.guide && (q.upgrade ? "Japan guide + 14 & 21-day planners" : "Japan guide + 14-day planner"), items.eat && "Eat, shop, do guide"].filter(Boolean).join(" + "),
       metadata: {
         product: "guide-bundle",
         name,
         email,
         upgrade: q.upgrade ? "1" : "0",
+        guide: items.guide ? "1" : "0",
+        eat: items.eat ? "1" : "0",
         marketing: b.marketing ? "1" : "0",
         promo_code: q.code ?? "",
         discount: String(q.discount),

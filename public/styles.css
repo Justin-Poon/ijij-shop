@@ -246,3 +246,48 @@ body.v-c .product > .express { display: none; }
 .faq details p:last-child { margin-bottom: 16px; }
 .reviews-note { margin: 0 0 12px; font-weight: 600; color: var(--ink); }
 .who .src { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
+
+/* ---- Eat, shop, do: the card in the checkout, its pop-up, and its own page ------------- */
+.addon { display: flex; gap: 14px; align-items: center; background: var(--blush-soft); border: 2px solid var(--pink); border-radius: 12px; padding: 12px; margin: 0 0 20px; }
+.addon.on { background: var(--blush); border-color: var(--maroon); }
+.addon-pic { flex: none; width: 68px; padding: 0; border: 0; background: none; cursor: pointer; }
+.addon-pic img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 3px 10px rgba(107,18,52,.25); }
+.addon-txt { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.4; }
+.addon-txt > * { display: block; }
+.addon-txt strong { color: var(--ink); font-size: 1rem; line-height: 1.3; margin-bottom: 2px; }
+.addon-price { margin-top: 3px; }
+.addon-price b { color: var(--maroon); font-size: 1.05rem; }
+.addon-price small { color: var(--muted); font-size: .82rem; }
+.addon-more { border: 0; background: none; padding: 5px 0 2px; color: var(--maroon); font: 600 .9rem var(--sans); text-decoration: underline; cursor: pointer; }
+.addon-btn { flex: none; display: grid; justify-items: center; gap: 4px; width: 56px; padding: 0; border: 0; background: none; color: var(--maroon); font: 600 .8rem var(--sans); cursor: pointer; }
+.addon-btn b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--maroon); background: #fff; font-size: 1.6rem; font-weight: 500; line-height: 1; }
+.addon-btn:hover b { background: var(--blush); }
+.addon-btn[aria-pressed="true"] b { background: var(--maroon); color: #fff; font-size: 1.2rem; }
+.eat-pop { width: min(480px, calc(100vw - 24px)); }
+.eat-pop-in { padding: 22px 20px 18px; }
+.eat-pop h2 { font: 600 2.1rem/1.1 var(--serif); color: var(--maroon); margin: 0 32px 8px 0; }
+.eat-pop p { margin: 0 0 14px; }
+.peek { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -20px 14px; padding: 2px 20px 8px; scroll-padding: 0 20px; }
+.peek img { flex: 0 0 43%; width: 43%; height: auto; scroll-snap-align: start; border: 1px solid var(--rule); border-radius: 8px; }
+.eat-points { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; font-size: .95rem; }
+.eat-points b { color: var(--ink); }
+.eat-pop .purchase { text-transform: none; letter-spacing: 0; }
+.eat-pop .eat-link { text-align: center; margin: 12px 0 0; font-weight: 600; }
+.product .peek { margin: 0 0 6px; padding: 2px 0 8px; scroll-padding: 0; }
+.product .peek figure { flex: 0 0 min(72%, 300px); margin: 0; scroll-snap-align: start; }
+.product .peek figure img { width: 100%; }
+.product .peek figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+.eat-title { font-family: var(--serif); font-weight: 600; font-size: 2.5rem; line-height: 1.05; color: var(--maroon); }
+.desc h2 { font-size: 1.2rem; color: var(--ink); margin: 26px 0 10px; }
+.areas { margin: 0 0 14px; }
+.areas b { color: var(--ink); }
+.btn.jump { margin: 18px 0 0; }
+.picks { display: grid; gap: 10px; border: 0; padding: 0; margin: 0 0 20px; }
+.picks legend { font-weight: 600; font-size: .92rem; color: var(--ink); padding: 0; margin: 0 0 8px; }
+.pick { display: flex; gap: 12px; align-items: center; border: 2px solid var(--field-line); border-radius: 12px; padding: 14px; cursor: pointer; }
+.pick:has(input:checked) { border-color: var(--maroon); background: var(--blush-soft); }
+.pick input { width: 20px; height: 20px; accent-color: var(--maroon); flex: none; margin: 0; }
+.pick span { flex: 1; font-size: .9rem; }
+.pick span b { display: block; color: var(--ink); font-size: 1rem; }
+.pick > b { color: var(--maroon); font-size: 1.1rem; text-align: right; }
+.pick > b small { display: block; font-size: .78rem; font-weight: 600; color: var(--good); }

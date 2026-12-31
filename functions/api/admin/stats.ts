@@ -116,6 +116,19 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   ).bind(sinceDay, untilDay).all<{ started: number; pressed: number; blocked: number }>()).results;
   const steps = { started: st?.started ?? 0, pressed: st?.pressed ?? 0, blocked: st?.blocked ?? 0 };
 
+  // Eat, shop, do: who looked, who added it, and how it was bought (with the main guide or on its own).
+  const [ee] = (await env.DB.prepare(
+    `SELECT COUNT(DISTINCT CASE WHEN event='eat-info' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS info,
+            COUNT(DISTINCT CASE WHEN event='eat-add' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS added,
+            COUNT(DISTINCT CASE WHEN event='eat-page' THEN COALESCE(visitor, CAST(id AS TEXT)) END) AS page
+       FROM events WHERE day >= ? AND day <= ? AND event LIKE 'eat-%'`,
+  ).bind(sinceDay, untilDay).all<{ info: number; added: number; page: number }>()).results;
+  const [eo] = (await env.DB.prepare(
+    `SELECT COALESCE(SUM(has_eat=1 AND has_guide=1), 0) AS together, COALESCE(SUM(has_eat=1 AND has_guide=0), 0) AS alone, COALESCE(SUM(has_guide=1), 0) AS guides
+       FROM orders WHERE refunded_at IS NULL AND substr(id, 1, 5) != 'test_' AND created_at >= ? AND created_at < ?`,
+  ).bind(sinceIso, untilIso).all<{ together: number; alone: number; guides: number }>()).results;
+  const eat = { live: env.EAT_LIVE === "1", info: ee?.info ?? 0, added: ee?.added ?? 0, page: ee?.page ?? 0, together: eo?.together ?? 0, alone: eo?.alone ?? 0, guides: eo?.guides ?? 0 };
+
   // The same-length period just before, for the ▲/▼ comparisons.
   const prevSinceDay = addDay(sinceDay, -days), prevUntilDay = addDay(sinceDay, -1);
   const prevSinceIso = new Date(`${prevSinceDay}T00:00:00+11:00`).toISOString();
@@ -172,5 +185,5 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const visits = daily.reduce((n, d) => n + d.visitors, 0);
   return json({ days, range: range || null, since: sinceDay, until: untilDay, today, currency: "usd", sources: rows.map(rate),
-    total: { ...rate(total), visits }, daily, hourly, previous, ab, steps });
+    total: { ...rate(total), visits }, daily, hourly, previous, ab, steps, eat });
 };

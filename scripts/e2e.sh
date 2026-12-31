@@ -25,10 +25,13 @@ npx wrangler d1 migrations apply ijij-shop --local --persist-to "$STATE" >/dev/n
 printf '%%PDF-1.4 fake guide for tests\n' > /tmp/ijij-guide.pdf
 npx wrangler r2 object put ijij-shop-files/japan-the-complete-guide.pdf --file /tmp/ijij-guide.pdf --local --persist-to "$STATE" >/dev/null
 
+printf '%%PDF-1.4 fake eat shop do for tests\n' > /tmp/ijij-eat.pdf
+npx wrangler r2 object put ijij-shop-files/eat-shop-do.pdf --file /tmp/ijij-eat.pdf --local --persist-to "$STATE" >/dev/null
+
 npx wrangler dev --port $PORT --persist-to "$STATE" \
   --var SITE_URL:"$SITE" --var STRIPE_API_BASE:"http://127.0.0.1:$MOCK" --var STRIPE_SECRET_KEY:sk_test_mock --var STRIPE_PUBLISHABLE_KEY:pk_test_mock \
   --var STRIPE_WEBHOOK_SECRET:"$WHSEC" --var STRIPE_PRICE_BUNDLE:price_bundle --var STRIPE_PRICE_UPGRADE:price_upgrade \
-  --var PLANNER_14_URL:"https://canva.example/14" --var PLANNER_21_URL:"https://canva.example/21" --var ADMIN_TOKEN:"$ADMIN" \
+  --var PLANNER_14_URL:"https://canva.example/14" --var PLANNER_21_URL:"https://canva.example/21" --var ADMIN_TOKEN:"$ADMIN" --var EAT_LIVE:1 --var EAT_PRICE_ADDON:900 --var EAT_PRICE_ALONE:1500 \
   > /tmp/ijij-dev.log 2>&1 & DEV_PID=$!
 
 for i in $(seq 1 60); do curl -sf "$SITE/" >/dev/null && break; sleep 1; done
@@ -233,5 +236,28 @@ O=$(curl -sf "$SITE/api/order?${TTH#*\?}"); [[ "$O" == *'"status":"paid"'* && "$
 [[ $(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/order?test=test_nope&t=x") == 404 ]] && pass "unknown test order is 404" || fail "test order 404"
 AFTER=$(curl -sf -H "Authorization: Bearer $ADMIN" "$SITE/api/admin/stats")
 [[ "$(node -e 'const s=JSON.parse(process.argv[1]);console.log(JSON.stringify([s.totals,s.sources,s.ab]))' "$BEFORE")" == "$(node -e 'const s=JSON.parse(process.argv[1]);console.log(JSON.stringify([s.totals,s.sources,s.ab]))' "$AFTER")" ]] && pass "test order left out of the stats" || fail "stats changed by a test order"
+
+# Eat, shop, do: with the main guide, on its own, and links for both when they were bought separately
+H=$(curl -sf "$SITE/eat-shop-do"); [[ "$H" == *'data-product="eat"'* && "$H" == *"payment-element"* ]] && pass "eat: its page loads" || fail "eat page"
+[[ "$(field "$C" eat.addOn.amount)" == 900 && "$(field "$C" eat.alone.amount)" == 1500 && "$(field "$C" eat.both.amount)" == 4800 && "$(field "$C" eat.save.amount)" == 600 ]] && pass "eat: prices in config" || fail "eat config: $C"
+Q=$(post /api/quote '{"eat":true}');                       [[ "$(field "$Q" total)" == 4800 ]] && pass "eat: added to the guide = 4800" || fail "eat quote $Q"
+Q=$(post /api/quote '{"eat":true,"guide":false,"upgrade":true}'); [[ "$(field "$Q" total)" == 1500 ]] && pass "eat: alone = 1500, never with a planner" || fail "eat alone quote $Q"
+Q=$(post /api/quote '{"guide":false}');                    [[ "$(field "$Q" total)" == 3900 ]] && pass "eat: an order can't be empty" || fail "empty quote $Q"
+buy() { local i s p; i=$(post /api/intent "$1"); s=$(field "$i" clientSecret); p=${s%%_secret_*}; curl -sf -X POST "$MOCKURL/__succeed/$p" >/dev/null; curl -sf "$SITE/api/order?payment_intent=$p&payment_intent_client_secret=$s"; }
+O=$(buy '{"name":"Both","email":"both@example.com","eat":true}')
+[[ "$(field "$O" files.length)" == 2 && "$(field "$O" files.1.kind)" == eat && "$O" == *canva.example/14* ]] && pass "eat: order with both has two links and the planner" || fail "both order: $O"
+curl -sf "$(field "$O" files.1.url)/file" -o /tmp/ijij-eat-dl.pdf && cmp -s /tmp/ijij-eat-dl.pdf /tmp/ijij-eat.pdf && pass "eat: downloads the right PDF" || fail "eat download"
+curl -sf "$(field "$O" files.0.url)/file" -o /tmp/ijij-dl2.pdf && cmp -s /tmp/ijij-dl2.pdf /tmp/ijij-guide.pdf && pass "eat: the main guide still downloads too" || fail "guide download"
+[[ $(curl -sI "$(field "$O" files.1.url)/file") == *'filename="Eat, shop, do.pdf"'* ]] && pass "eat: file is named Eat, shop, do" || fail "eat filename"
+sleep 61 # payment attempts are limited to 6 a minute
+O=$(buy '{"name":"Solo","email":"solo@example.com","eat":true,"guide":false}')
+[[ "$(field "$O" files.length)" == 1 && "$(field "$O" files.0.kind)" == eat && "$O" != *canva.example* ]] && pass "eat: on its own, no guide or planner" || fail "alone order: $O"
+sleep 1; buy '{"name":"Solo","email":"solo@example.com"}' >/dev/null
+R=$(curl -sf -X POST "$SITE/api/admin/resend" -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"email":"solo@example.com"}')
+[[ "$(field "$R" orders)" == 2 ]] && pass "eat: resend covers guides bought separately" || fail "resend both: $R"
+N0=$(count_tokens); curl -sf -X POST "$SITE/download/refresh" --data-urlencode "email=both@example.com" >/dev/null; N1=$(count_tokens)
+[[ $((N1 - N0)) == 2 ]] && pass "eat: fresh links for both guides" || fail "refresh both ($N0 -> $N1)"
+ST=$(curl -sf "$SITE/api/admin/stats?range=today" -H "Authorization: Bearer $ADMIN")
+[[ "$(field "$ST" eat.together)" == 1 && "$(field "$ST" eat.alone)" == 1 ]] && pass "eat: counted in the stats" || fail "eat stats: $ST"
 
 echo "All end-to-end checks passed."

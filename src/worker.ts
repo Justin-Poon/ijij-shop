@@ -22,6 +22,7 @@ import { onRequestGet as adminWaitlist } from "../functions/api/admin/waitlist.t
 import { onRequestGet as adminBio, onRequestPost as adminBioPost } from "../functions/api/admin/bio.ts";
 import { onRequestGet as download, onRequestGetFile as downloadFile } from "../functions/download/[token].ts";
 import { onRequestGet as refreshPage, onRequestPost as refreshPost } from "../functions/download/refresh.ts";
+import { eatLive } from "./pricing.ts";
 import { adminLogin, adminLogout, withAdminCookie } from "./admin-session.ts";
 
 type Handler = (ctx: any) => Response | Promise<Response>;
@@ -76,6 +77,10 @@ export default {
       const params = typeof path === "string" ? {} : { token: match[1] };
       const req = pathname.startsWith("/api/admin/") ? await withAdminCookie(request, env) : request;
       return handler({ request: req, env, params, waitUntil: (p: Promise<unknown>) => ctx.waitUntil(p) });
+    }
+    // The Eat, shop, do page stays private until it's on sale (EAT_LIVE), except for the preview link.
+    if (/^\/eat-shop-do(\.html)?\/?$/.test(pathname) && !eatLive(env) && url.searchParams.get("preview") !== "eat") {
+      return Response.redirect(url.origin + "/", 302);
     }
     if (allow.length) return new Response("Method not allowed", { status: 405, headers: { Allow: allow.join(", ") } });
     return env.ASSETS.fetch(request);

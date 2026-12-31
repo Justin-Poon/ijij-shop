@@ -55,13 +55,13 @@ export const chargeCurrencyFor = (country: string | null | undefined): string | 
 /** A US-cent price as a round local price in cents: whole units, e.g. US$29 at 1.54 -> A$45.00 -> 4500. */
 export const localCents = (usdCents: number, rate: number): number => Math.max(100, Math.round((usdCents / 100) * rate) * 100);
 
-export interface Money { currency: string; bundle: number; upgrade: number; subtotal: number; discount: number; total: number }
+export interface Money { currency: string; bundle: number; upgrade: number; eat?: number; subtotal: number; discount: number; total: number }
 
 /** Convert a US-dollar quote. List prices become round local prices; a discount keeps its exact proportion. */
 export function toLocal(q: Money, currency: string, rate: number): Money {
-  const bundle = localCents(q.bundle, rate), upgrade = q.upgrade > 0 ? localCents(q.upgrade, rate) : 0;
-  const subtotal = bundle + upgrade;
+  const bundle = q.bundle > 0 ? localCents(q.bundle, rate) : 0, eat = q.eat ? localCents(q.eat, rate) : 0, upgrade = q.upgrade > 0 ? localCents(q.upgrade, rate) : 0;
+  const subtotal = bundle + upgrade + eat;
   const total = q.discount > 0 && q.subtotal > 0 ? Math.round(subtotal * (q.total / q.subtotal)) : subtotal;
-  return { currency: currency.toLowerCase(), bundle, upgrade, subtotal, discount: subtotal - total, total };
+  return { currency: currency.toLowerCase(), bundle, upgrade, ...(q.eat === undefined ? {} : { eat }), subtotal, discount: subtotal - total, total };
 }
 

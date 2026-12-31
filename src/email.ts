@@ -10,16 +10,21 @@ export function deliveryEmail(env: Env, d: Delivery) {
   const days = Number(env.DOWNLOAD_DAYS ?? "0");
   const linkNote = days > 0 ? `The download link works for ${days} days, so save the PDF somewhere you'll find it in Japan. If it expires, you can get a fresh one any time at ${env.SITE_URL}/download/refresh.` : "Your download link doesn't expire, so you can come back for the PDF any time (and it always gives you the latest version of the guide).";
 
+  const hasEat = d.files.some((f) => f.kind === "eat"), both = d.files.length > 1;
+  const thanks = both ? "Thanks so much for buying both guides!" : "Thanks so much for buying the guide!";
+  const plannerNote = d.planners.length ? "The planner links open a copy of the Canva template in your own Canva account to edit." : "";
+  const subject = both ? "Your Japan guides and planner" : hasEat ? "Your Eat, shop, do guide" : "Your Japan guide and planner";
+
   const text = [
     hello,
     "",
-    "Thanks so much for buying the guide! Here's everything:",
+    `${thanks} Here's everything:`,
     "",
-    `Japan: the complete guide (PDF): ${d.downloadUrl}`,
+    ...d.files.map((f) => `${f.label}: ${f.url}`),
     ...d.planners.map((p) => `${p.label}: ${p.url}`),
     "",
     linkNote,
-    "The planner links open a copy of the Canva template in your own Canva account to edit.",
+    ...(plannerNote ? [plannerNote] : []),
     "",
     "Any problems, just reply to this email.",
     "",
@@ -35,16 +40,16 @@ export function deliveryEmail(env: Env, d: Delivery) {
   const html = `<!doctype html><html><body style="margin:0;background:#faf6f2;font-family:Inter,Arial,sans-serif;color:#2a2224">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px">
 <p style="font-size:16px">${escapeHtml(hello)}</p>
-<p style="font-size:16px;line-height:1.5">Thanks so much for buying the guide! Here's everything:</p>
-${link(d.downloadUrl, "Download the guide (PDF)")}
+<p style="font-size:16px;line-height:1.5">${thanks} Here's everything:</p>
+${d.files.map((f) => link(f.url, f.kind === "eat" ? "Download Eat, shop, do (PDF)" : d.files.length > 1 ? "Download the Japan guide (PDF)" : "Download the guide (PDF)")).join("\n")}
 ${d.planners.map((p) => link(p.url, `Open the ${p.label.replace(" (Canva template)", "")}`)).join("\n")}
-<p style="font-size:14px;line-height:1.5;color:#6b5d60">${escapeHtml(linkNote)} The planner links open a copy of the Canva template in your own Canva account to edit.</p>
+<p style="font-size:14px;line-height:1.5;color:#6b5d60">${escapeHtml(linkNote)} ${plannerNote}</p>
 <p style="font-size:14px;line-height:1.5;color:#6b5d60">Any problems, just reply to this email.</p>
 <p style="font-size:14px;line-height:1.5;color:#6b5d60">Once you've had a chance to use it, I'd love to hear what you think. It helps the next person planning their first trip. <a href="${escapeHtml(env.SITE_URL)}/review" style="color:#7a1f2b">Leave a quick review</a></p>
 <p style="font-size:16px">Justin<br><span style="color:#6b5d60">@itsjustinjapan</span></p>
 </div></body></html>`;
 
-  return { subject: "Your Japan guide and planner", text, html };
+  return { subject, text, html };
 }
 
 /** Returns false if email isn't configured, so the caller can try again later. */

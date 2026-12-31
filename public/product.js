@@ -9,7 +9,12 @@
   // A = cover only, B = image gallery, 50/50. C = the long sales page (22 Dec), now preview-only.
   // ?v=a / ?v=b / ?v=c forces a version. The version is sent with the page view and the checkout,
   // so the shop admin can compare which one sells better.
+  // The same script runs the Eat, shop, do page (/eat-shop-do), which isn't part of the test.
+  const eatPage = document.body.dataset.product === "eat";
+  // ?preview=eat shows Eat, shop, do before it's on sale. Nothing can be bought in a preview and it isn't counted in the stats.
+  const preview = new URLSearchParams(location.search).get("preview") === "eat";
   const variant = (function () {
+    if (eatPage) return null;
     const ok = (x) => x === "a" || x === "b" || x === "c";
     const forced = new URLSearchParams(location.search).get("v");
     let v = ok(forced) ? forced : null;
@@ -76,7 +81,7 @@
       $("g-prev").onclick = () => go(-1); $("g-next").onclick = () => go(1);
     }
   }
-  const state = { upgrade: false, code: "", total: null, currency: "usd", stripe: null, elements: null, busy: false, turnstile: "", turnstileId: null };
+  const state = { upgrade: false, eat: eatPage, guide: !eatPage, pending: null, quoteId: 0, code: "", total: null, currency: "usd", stripe: null, elements: null, busy: false, turnstile: "", turnstileId: null };
 
   // ---- Attribution -------------------------------------------------------------------
   // Remember where this visitor first came from (TikTok, Instagram...) for 30 days, so a
@@ -100,11 +105,12 @@
   // Checkout steps, each sent once per page load, so the shop admin can show where people stop.
   const stepsSent = {};
   const step = (event) => {
-    if (stepsSent[event]) return; stepsSent[event] = true;
+    if (preview || stepsSent[event]) return; stepsSent[event] = true;
     fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
       body: JSON.stringify({ event, source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant }) }).catch(() => {});
   };
-  fetch("/api/track", {
+  if (eatPage) step("eat-page");
+  if (!preview) fetch("/api/track", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ source: attribution.source, campaign: attribution.campaign, referrer: attribution.referrer, visitor: attribution.visitor, variant }),
@@ -206,17 +212,28 @@
   };
 
   // ---- Totals ------------------------------------------------------------------------
-  async function refreshQuote() {
+  // Only the newest answer counts, so quick taps can't leave an old total on the page. `pending` lets Purchase wait for it.
+  function refreshQuote() {
+    const p = loadQuote(++state.quoteId);
+    state.pending = p.catch(() => {});
+    return p;
+  }
+  async function loadQuote(id) {
     const r = await fetch("/api/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ upgrade: state.upgrade, code: state.code, currency: state.currency }),
+      body: JSON.stringify({ upgrade: state.upgrade, eat: state.eat, guide: state.guide, preview, code: state.code, currency: state.currency }),
     });
     if (!r.ok) throw new Error("quote");
     const q = await r.json();
+    if (id !== state.quoteId) return q;
     state.total = q.total;
     state.currency = q.currency;
     $("total").textContent = q.totalDisplay;
+    // With two things in the order, list them above the total.
+    const items = [["line-guide", "sum-guide", q.bundle, q.bundleDisplay], ["line-eat", "sum-eat", q.eat, q.eatDisplay], ["line-upgrade", "sum-upgrade", q.upgrade, q.upgradeDisplay]];
+    const many = items.filter((i) => i[2] > 0).length > 1;
+    for (const [line, sum, amount, text] of items) if ($(line)) { $(line).hidden = !(many && amount > 0); $(sum).textContent = text; }
     $("line-discount").hidden = !q.discount;
     $("discount").textContent = q.discount ? `-${q.discountDisplay}` : "";
     if (state.elements) state.elements.update({ amount: q.total, currency: q.currency });
@@ -224,10 +241,64 @@
     return q;
   }
 
-  $("upgrade").addEventListener("change", (e) => {
+  $("upgrade")?.addEventListener("change", (e) => {
     state.upgrade = e.target.checked;
     refreshQuote().catch(() => {});
   });
+
+  // ---- Eat, shop, do -------------------------------------------------------------------
+  // On the main page it's a card in the checkout with a + button and a pop-up of what's inside. On its own page the buyer
+  // picks it alone or with the main guide.
+  function setEat(on) {
+    if (state.busy || state.eat === on) return;
+    const show = () => {
+      const b = $("eat-add");
+      b.setAttribute("aria-pressed", String(state.eat));
+      b.querySelector("b").textContent = state.eat ? "✓" : "+";
+      b.querySelector("span").textContent = state.eat ? "Added" : "Add";
+      $("eat-card").classList.toggle("on", state.eat);
+      $("eat-pop-add").textContent = state.eat ? "Added! Back to checkout" : `Add it for ${$("eat-card").dataset.price}`;
+    };
+    state.eat = on; show();
+    if (on) step("eat-add");
+    refreshQuote().catch(() => { state.eat = !on; show(); payError("That didn't work. Please try again."); });
+  }
+  function mountEat(cfg) {
+    const e = cfg.eat;
+    if (!e) return;
+    setPrice("eat-addon", e.addOn.display); setPrice("eat-alone", e.alone.display); setPrice("eat-both", e.both.display);
+    document.querySelectorAll("[data-eat-save]").forEach((el) => { if (e.save) el.textContent = `Save ${e.save.display}`; else el.hidden = true; });
+    if (eatPage) {
+      document.querySelectorAll('input[name="pick"]').forEach((r) => r.addEventListener("change", () => {
+        if (state.busy || !r.checked) return;
+        state.guide = r.value === "both";
+        refreshQuote().catch(() => payError("That didn't work. Please try again."));
+      }));
+      // Coming from the main guide's checkout: they were already buying that one, so start with both.
+      if (new URLSearchParams(location.search).get("from") === "guide") $("pick-both").checked = true;
+      state.guide = $("pick-both").checked;
+      return;
+    }
+    const card = $("eat-card"), pop = $("eat-pop");
+    card.dataset.price = e.addOn.display;
+    card.hidden = false;
+    const page = `/eat-shop-do?from=guide${preview ? "&preview=eat" : ""}`;
+    $("eat-page-link").href = page;
+    $("eat-add").addEventListener("click", () => setEat(!state.eat));
+    const open = () => { step("eat-info"); if (pop.showModal) pop.showModal(); else location.href = page; };
+    $("eat-more").addEventListener("click", open);
+    $("eat-thumb").addEventListener("click", open);
+    $("eat-pop-x").addEventListener("click", () => pop.close());
+    pop.addEventListener("click", (ev) => { if (ev.target === pop) pop.close(); });
+    $("eat-pop-add").addEventListener("click", () => { setEat(true); pop.close(); });
+  }
+  // Name and email carry over between the two pages. Kept in this tab only.
+  try {
+    const kept = JSON.parse(sessionStorage.getItem("ijij-form") || "{}");
+    for (const id of ["name", "email"]) if (kept[id] && !$(id).value) $(id).value = kept[id];
+    const keep = () => sessionStorage.setItem("ijij-form", JSON.stringify({ name: $("name").value, email: $("email").value }));
+    for (const id of ["name", "email"]) $(id).addEventListener("input", keep);
+  } catch {}
 
   async function applyCode() {
     const typed = $("code").value.trim();
@@ -319,7 +390,7 @@
     });
     const pe = state.elements.create("payment", { layout: "tabs", fields: { billingDetails: { name: "never", email: "never" } } });
     pe.mount("#payment-element");
-    pe.on("ready", () => (btn.disabled = false));
+    pe.on("ready", () => { if (preview) btn.textContent = "Preview only"; else btn.disabled = false; });
     try { mountExpress(cfg); } catch (err) { console.error("one-tap pay unavailable", err); }
   }
 
@@ -349,7 +420,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name, email, marketing: $("marketing").checked, upgrade: state.upgrade, code: state.code,
+            name, email, marketing: $("marketing").checked, upgrade: state.upgrade, eat: state.eat, guide: state.guide, code: state.code,
             source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant, turnstile: state.turnstile,
             currency: state.currency, total: state.total,
           }),
@@ -376,7 +447,7 @@
   form.addEventListener("focusin", () => step("start"));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (state.busy || !state.elements) return;
+    if (state.busy || preview || !state.elements) return;
     step("submit");
     payError("");
     const name = $("name").value.trim();
@@ -388,6 +459,7 @@
     btn.disabled = true;
     btn.textContent = "Processing…";
     try {
+      await state.pending; // a total that's still being worked out
       const { error: submitError } = await state.elements.submit();
       if (submitError) throw new Error(submitError.message);
 
@@ -395,7 +467,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name, email, marketing: $("marketing").checked, upgrade: state.upgrade, code: state.code,
+          name, email, marketing: $("marketing").checked, upgrade: state.upgrade, eat: state.eat, guide: state.guide, code: state.code,
           source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant, turnstile: state.turnstile,
             currency: state.currency, total: state.total,
         }),
@@ -432,7 +504,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Reviews left on /review (once approved) come first, then the Etsy reviews in reviews.json.
   const getList = (url) => fetch(url).then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : [])).catch(() => []);
-  Promise.all([getList("/api/reviews"), getList("/reviews.json")])
+  if ($("review-track")) Promise.all([getList("/api/reviews"), getList("/reviews.json")])
     .then(([own, etsy]) => {
       const list = [...own.map((r) => ({ ...r, source: r.verified ? "Verified buyer" : "Guide buyer" })), ...etsy.map((r) => ({ ...r, source: "" }))];
       if (!list.length) return;
@@ -467,7 +539,7 @@
     .catch(() => {});
 
   // ---- Start -------------------------------------------------------------------------
-  fetch("/api/config")
+  fetch(`/api/config${preview ? "?preview=eat" : ""}`)
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then(async (cfg) => {
       setPrice("bundle", cfg.bundle.display);
@@ -487,8 +559,8 @@
         el.append(" ", n);
       });
       setPrice("upgrade", cfg.upgrade.display);
-      if (cfg.upgrade.available === false) {
-        document.querySelector(".bump").hidden = true;
+      if (cfg.upgrade.available === false && $("upgrade")) {
+        $("upgrade").closest(".bump").hidden = true;
         $("upgrade").checked = false;
         state.upgrade = false;
       }
@@ -496,6 +568,11 @@
       state.total = cfg.bundle.amount;
       state.currency = cfg.currency;
       $("total").textContent = cfg.bundle.display;
+      mountEat(cfg);
+      if (eatPage) {
+        if (!cfg.eat) return payError("This guide isn't on sale yet.");
+        await refreshQuote();
+      }
       const start = () => mountStripe(cfg);
       if (window.Stripe) start();
       else window.addEventListener("load", start, { once: true });

@@ -6,7 +6,7 @@
 // email matched, so the form can't be used to find out who bought the guide.
 
 import type { Env } from "../../src/env.ts";
-import { downloadUrl, issueDownloadToken, plannersFor, type OrderRow } from "../../src/fulfil.ts";
+import { deliveryFor, ordersToResend, type OrderRow } from "../../src/fulfil.ts";
 import { sendDeliveryEmail } from "../../src/email.ts";
 import { allowed } from "../../src/analytics.ts";
 
@@ -44,24 +44,19 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const token = String(form?.get("t") ?? "");
   if (!email || !email.includes("@")) return page(400, "Get a fresh download link", refreshForm(token, "Please enter a valid email address."));
 
-  // With the old link's token, only that order counts; without it, the customer's latest paid order.
-  let order: OrderRow | null = null;
+  // With the old link's token, only that order counts; without it, their newest order of each guide.
+  let orders: OrderRow[] = [];
   if (/^[a-f0-9]{48}$/.test(token)) {
-    order = await env.DB.prepare(
+    const order = await env.DB.prepare(
       `SELECT o.* FROM orders o JOIN download_tokens d ON d.order_id = o.id
        WHERE d.token = ? AND lower(o.email) = ? AND o.refunded_at IS NULL LIMIT 1`,
     ).bind(token, email).first<OrderRow>();
+    if (order) orders = [order];
   }
-  if (!order) {
-    order = await env.DB.prepare(
-      `SELECT * FROM orders WHERE lower(email) = ? AND refunded_at IS NULL ORDER BY created_at DESC LIMIT 1`,
-    ).bind(email).first<OrderRow>();
-  }
+  if (!orders.length) orders = await ordersToResend(env, email);
 
-  if (order) {
-    const fresh = await issueDownloadToken(env, order.id);
-    const delivery = { order, downloadUrl: downloadUrl(env, fresh), planners: plannersFor(env, order.has_21 === 1) };
-    const sent = await sendDeliveryEmail(env, delivery);
+  for (const order of orders) {
+    const sent = await sendDeliveryEmail(env, await deliveryFor(env, order, true));
     if (sent) await env.DB.prepare(`UPDATE orders SET emailed_at = ? WHERE id = ?`).bind(new Date().toISOString(), order.id).run();
     else console.error(`refresh: email failed for order ${order.id}`);
   }

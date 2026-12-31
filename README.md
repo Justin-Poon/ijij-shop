@@ -160,6 +160,14 @@ The end-to-end run covers:
 - **Phase 2:** a follow-up email sequence, adding buyers to the email list, and a post-purchase upsell (the places guide).
 - **Phase 3:** customer accounts and the web version of the guide with a saveable Planner. The `orders` table becomes the source of who has access.
 
+## Eat, shop, do (the second guide)
+
+- **Switch:** `EAT_LIVE` in `wrangler.toml`. `"0"` hides it from customers; `/?preview=eat` and `/eat-shop-do?preview=eat` still show it, but the server refuses to sell it. `"1"` puts it on sale.
+- **Before switching it on:** upload the PDF to the `ijij-shop-files` bucket as `eat-shop-do.pdf` (`EAT_KEY`).
+- **Prices:** `EAT_PRICE_ADDON` (added to the main guide) and `EAT_PRICE_ALONE`, in US cents. These are plain settings, not Stripe prices.
+- **Where it shows:** a card with a pop-up in the main checkout, and its own page at `/eat-shop-do` (same `product.js`, told apart by `data-product`).
+- **Orders:** `has_guide` and `has_eat` say what was bought. Each guide has its own download link.
+
 ## Notes
 
 - Discount codes are managed in Stripe (Products → Coupons → promotion codes). Because the checkout uses PaymentIntents rather than Stripe's hosted Checkout, Stripe doesn't count redemptions automatically. A "max redemptions" limit therefore won't trigger, though expiry dates and minimum amounts do. Each order records the code it used.

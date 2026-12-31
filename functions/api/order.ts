@@ -4,7 +4,7 @@
 
 import type { Env } from "../../src/env.ts";
 import { getPaymentIntent, StripeError } from "../../src/stripe.ts";
-import { downloadUrl, fulfil, plannersFor, purchaseFromIntent } from "../../src/fulfil.ts";
+import { deliveryFor, fulfil, purchaseFromIntent, type OrderRow } from "../../src/fulfil.ts";
 import { json } from "../../src/util.ts";
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -15,10 +15,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const testId = q.get("test") ?? "", testToken = q.get("t") ?? "";
   if (/^test_[A-Za-z0-9_-]+$/.test(testId) && testToken) {
     const row = await env.DB.prepare(
-      `SELECT o.email, o.has_21 FROM orders o JOIN download_tokens d ON d.order_id = o.id WHERE o.id = ? AND d.token = ?`,
-    ).bind(testId, testToken).first<{ email: string; has_21: number }>();
+      `SELECT o.* FROM orders o JOIN download_tokens d ON d.order_id = o.id WHERE o.id = ? AND d.token = ?`,
+    ).bind(testId, testToken).first<OrderRow>();
     if (!row) return json({ error: "not found" }, 404);
-    return json({ status: "paid", email: row.email, downloadUrl: downloadUrl(env, testToken), planners: plannersFor(env, row.has_21 === 1) });
+    const d = await deliveryFor(env, row, false);
+    return json({ status: "paid", email: row.email, downloadUrl: d.downloadUrl, files: d.files, planners: d.planners });
   }
   if (!/^pi_[A-Za-z0-9_]+$/.test(id) || !secret) return json({ error: "bad request" }, 400);
 
@@ -36,6 +37,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       status: "paid",
       email: delivery.order.email,
       downloadUrl: delivery.downloadUrl,
+      files: delivery.files,
       planners: delivery.planners,
     });
   } catch (err) {

@@ -51,13 +51,14 @@
       const d = await r.json();
       if (d.status === "refunded") return fail("This order was refunded.");
       if (d.status !== "paid") return fail("Something went wrong loading your downloads.");
+      const files = d.files && d.files.length ? d.files : [{ kind: "guide", url: d.downloadUrl }];
       box.innerHTML = `
-        <p>Your guide and planner are ready. I've also emailed these links to <strong>${esc(d.email)}</strong>.</p>
+        <p>${files.length > 1 ? "Your guides and planner are" : d.planners.length ? "Your guide and planner are" : "Your guide is"} ready. I've also emailed these links to <strong>${esc(d.email)}</strong>.</p>
         <div class="deliver">
-          <a class="btn" href="${esc(d.downloadUrl)}">Download the guide (PDF)</a>
+          ${files.map((f) => `<a class="btn" href="${esc(f.url)}">Download ${f.kind === "eat" ? "Eat, shop, do" : files.length > 1 ? "the Japan guide" : "the guide"} (PDF)</a>`).join("")}
           ${d.planners.map((p) => `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener">Open the ${esc(p.label.replace(" (Canva template)", ""))}</a>`).join("")}
         </div>
-        <p class="muted">The planner opens as a copy in your own Canva account. Save the PDF somewhere you'll find it in Japan.</p>`;
+        <p class="muted">${d.planners.length ? "The planner opens as a copy in your own Canva account. " : ""}Save the PDF somewhere you'll find it in Japan.</p>`;
     } catch (e) {
       if (tries++ < 10) return setTimeout(load, 2000);
       fail("Something went wrong loading your downloads.");

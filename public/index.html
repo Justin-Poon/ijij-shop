@@ -230,6 +230,18 @@
       <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required>
       <label class="consent"><input type="checkbox" id="marketing"> Send me Japan tips and new guides by email</label>
 
+      <!-- Eat, shop, do, the second guide (31 Dec). Shown by product.js once it's on sale, or with ?preview=eat. -->
+      <div class="addon" id="eat-card" hidden>
+        <button type="button" class="addon-pic" id="eat-thumb" aria-label="See what's inside Eat, shop, do"><img src="/eat/thumb.webp" width="200" height="283" alt="" loading="lazy"></button>
+        <div class="addon-txt">
+          <strong>Add Eat, shop, do</strong>
+          <span>My guide to what to eat, buy and do in 28 areas, with maps.</span>
+          <span class="addon-price"><b data-price="eat-addon"></b> <small>(<span data-price="eat-alone"></span> on its own)</small></span>
+          <button type="button" class="addon-more" id="eat-more">What's inside?</button>
+        </div>
+        <button type="button" class="addon-btn" id="eat-add" aria-pressed="false" aria-label="Add Eat, shop, do to my order"><b aria-hidden="true">+</b><span>Add</span></button>
+      </div>
+
       <label class="bump">
         <input type="checkbox" id="upgrade">
         <div>
@@ -246,6 +258,9 @@
       <p class="code-msg" id="code-msg" aria-live="polite"></p>
 
       <div class="lines">
+        <div class="line" id="line-guide" hidden><span>Japan guide + 14-day planner</span><span class="dots"></span><span id="sum-guide"></span></div>
+        <div class="line" id="line-eat" hidden><span>Eat, shop, do</span><span class="dots"></span><span id="sum-eat"></span></div>
+        <div class="line" id="line-upgrade" hidden><span>21-day planner</span><span class="dots"></span><span id="sum-upgrade"></span></div>
         <div class="line" id="line-discount" hidden><span>Discount</span><span class="dots"></span><span id="discount"></span></div>
         <div class="line total"><span>Total:</span><span class="dots"></span><span id="total">&nbsp;</span></div>
       </div>
@@ -394,6 +409,29 @@
     <p class="code-msg" id="tenoff-msg" aria-live="polite"></p>
     <button class="purchase" type="button" id="tenoff-done" hidden>Take me to checkout</button>
   </form>
+</dialog>
+
+<!-- What's inside Eat, shop, do: opened from its card in the checkout. -->
+<dialog class="tenoff-pop eat-pop" id="eat-pop" aria-labelledby="eat-pop-title">
+  <button class="tenoff-x" type="button" id="eat-pop-x" aria-label="Close">×</button>
+  <div class="eat-pop-in">
+    <h2 id="eat-pop-title">Eat, shop, do</h2>
+    <p>My main guide gets you to Japan with everything sorted. This one's for once you're there and wondering where to go next.</p>
+    <div class="peek" tabindex="0" aria-label="Pages from the guide">
+      <img src="/eat/page-19.webp" width="868" height="1228" alt="A page on which Japanese kitchen knife to buy" loading="lazy">
+      <img src="/eat/page-36.webp" width="868" height="1228" alt="A map of Asakusa with a suggested walk" loading="lazy">
+      <img src="/eat/page-11.webp" width="868" height="1228" alt="Japan's shops on one graph, from cheap to expensive" loading="lazy">
+      <img src="/eat/page-6.webp" width="868" height="1228" alt="Overhyped places, and where to go instead" loading="lazy">
+    </div>
+    <ul class="eat-points">
+      <li><b>Pick areas you'll like.</b> 28 of them, each rated for food, shops, sights, calm and nights out.</li>
+      <li><b>Know what to buy.</b> Knives, denim, beauty, stationery: which one to get, and which shop to get it from.</li>
+      <li><b>Skip the overhyped stuff.</b> I tell you what to do instead.</li>
+      <li><b>Stop zig-zagging.</b> Maps with the stops in walking order, and links that open in Google Maps.</li>
+    </ul>
+    <button class="purchase" type="button" id="eat-pop-add">Add it for <span data-price="eat-addon"></span></button>
+    <p class="eat-link"><a id="eat-page-link" href="/eat-shop-do?from=guide">See the full page</a></p>
+  </div>
 </dialog>
 
 <footer>

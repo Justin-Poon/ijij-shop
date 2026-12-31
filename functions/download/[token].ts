@@ -23,6 +23,9 @@ function page(status: number, title: string, body: string) {
   );
 }
 
+/** The name on the file, and its size for the note on the page. */
+const fileInfo = (row: TokenRow, env: Env) => (env.EAT_KEY && row.file_key === env.EAT_KEY ? { name: "Eat, shop, do", mb: 25 } : { name: "Japan - the complete guide", mb: 20 });
+
 /** The link's row if it still works, or the page explaining why it doesn't. */
 async function check(token: string, env: Env): Promise<TokenRow | Response> {
   const missing = () => page(404, "Link not found", `Check the link in your email, or <a href="/download/refresh">get a fresh download link</a>.`);
@@ -38,14 +41,14 @@ export const onRequestGet: PagesFunction<Env, "token"> = async ({ params, env })
   const token = String(params.token);
   const row = await check(token, env);
   if (row instanceof Response) return row;
-  const file = `/download/${token}/file`;
+  const file = `/download/${token}/file`, info = fileInfo(row, env);
   // The download starts by itself once per visit, except inside apps' own browsers (Instagram, TikTok…), which often can't save files.
   return page(200, "Your guide is ready", `<p id="s">Tap the button to save it, or read it right here.</p>
 <div class="deliver">
   <a class="btn" href="${file}">Download the guide (PDF)</a>
   <a class="btn ghost" href="${file}?view=1" target="_blank" rel="noopener">Read it in your browser</a>
 </div>
-<p><b>Where did it go?</b> Look for “Japan - the complete guide” in your Downloads. On an iPhone, that's in the Files app. It's about 20 MB, so give it a minute if your internet is slow.</p>
+<p><b>Where did it go?</b> Look for “${info.name}” in your Downloads. On an iPhone, that's in the Files app. It's about ${info.mb} MB, so give it a minute if your internet is slow.</p>
 <p class="muted">Opened this inside Instagram, TikTok or your email app and nothing's happening? Open this page in Safari or Chrome instead.</p>
 <p class="muted">Still stuck? Email me at <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> and I'll send it to you.</p>
 <p><b>Had a chance to use it?</b> I'd love to hear what you think, and it helps the next person planning their first trip. <a href="/review">Leave a quick review</a></p>
@@ -77,7 +80,7 @@ export const onRequestGetFile: PagesFunction<Env, "token"> = async ({ request, p
 
   const headers: Record<string, string> = {
     "Content-Type": "application/pdf",
-    "Content-Disposition": `${new URL(request.url).searchParams.has("view") ? "inline" : "attachment"}; filename="Japan - the complete guide.pdf"`,
+    "Content-Disposition": `${new URL(request.url).searchParams.has("view") ? "inline" : "attachment"}; filename="${fileInfo(row, env).name}.pdf"`,
     "Cache-Control": "private, no-store",
     "Accept-Ranges": "bytes",
     "Content-Length": String(to - from + 1),

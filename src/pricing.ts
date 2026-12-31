@@ -12,6 +12,7 @@ export interface Quote {
   currency: string;
   bundle: number;
   upgrade: number; // price of the 21-day add-on (0 if not chosen)
+  eat: number; // price of Eat, shop, do (0 if not chosen)
   subtotal: number;
   discount: number;
   total: number;
@@ -45,15 +46,40 @@ export function upgradeAvailable(env: Env): boolean {
   return typeof env.PLANNER_21_URL === "string" && /^https:\/\//.test(env.PLANNER_21_URL);
 }
 
-export async function quote(env: Env, opts: { upgrade: boolean; code?: string | null }): Promise<Quote> {
+/** Eat, shop, do in US cents: cheaper when it's bought with the main guide. */
+export function eatPrices(env: Env): { addOn: number; alone: number } {
+  const cents = (v: string | undefined) => { const n = Number(v); return Number.isInteger(n) && n >= MIN_CHARGE ? n : 0; };
+  return { addOn: cents(env.EAT_PRICE_ADDON), alone: cents(env.EAT_PRICE_ALONE) };
+}
+
+export const eatLive = (env: Env): boolean => env.EAT_LIVE === "1" && !!env.EAT_KEY && eatPrices(env).addOn > 0 && eatPrices(env).alone > 0;
+
+export interface Items {
+  upgrade: boolean;
+  /** Eat, shop, do. */
+  eat?: boolean;
+  /** The main guide + 14-day planner. Only false for Eat, shop, do on its own. */
+  guide?: boolean;
+  code?: string | null;
+}
+
+/** What the browser asked for, tidied: an order always has at least one guide, and the 21-day planner only comes with the main one. */
+export function cleanItems(b: { upgrade?: unknown; eat?: unknown; guide?: unknown }): { upgrade: boolean; eat: boolean; guide: boolean } {
+  const eat = b.eat === true, guide = !(eat && b.guide === false);
+  return { eat, guide, upgrade: guide && !!b.upgrade };
+}
+
+export async function quote(env: Env, opts: Items): Promise<Quote> {
   const [bundlePrice, upgradePrice] = await Promise.all([getPrice(env, env.STRIPE_PRICE_BUNDLE), getPrice(env, env.STRIPE_PRICE_UPGRADE)]);
   const currency = bundlePrice.currency;
-  const bundle = bundlePrice.unit_amount ?? 0;
-  const upgrade = opts.upgrade && upgradeAvailable(env) ? (upgradePrice.unit_amount ?? 0) : 0;
-  const subtotal = bundle + upgrade;
+  const withGuide = opts.guide !== false;
+  const bundle = withGuide ? (bundlePrice.unit_amount ?? 0) : 0;
+  const eat = opts.eat ? eatPrices(env)[withGuide ? "addOn" : "alone"] : 0;
+  const upgrade = withGuide && opts.upgrade && upgradeAvailable(env) ? (upgradePrice.unit_amount ?? 0) : 0;
+  const subtotal = bundle + upgrade + eat;
 
   const typed = opts.code?.trim();
-  if (!typed) return { currency, bundle, upgrade, subtotal, discount: 0, total: subtotal, code: null, codeError: null };
+  if (!typed) return { currency, bundle, upgrade, eat, subtotal, discount: 0, total: subtotal, code: null, codeError: null };
 
   const promo = /^[A-Za-z0-9_-]{2,40}$/.test(typed) ? await findPromotionCode(env, typed) : null;
   const { discount, error } = applyPromotion(subtotal, currency, promo);
@@ -61,6 +87,7 @@ export async function quote(env: Env, opts: { upgrade: boolean; code?: string | 
     currency,
     bundle,
     upgrade,
+    eat,
     subtotal,
     discount,
     total: subtotal - discount,
@@ -80,7 +107,7 @@ export interface LocalQuote extends Quote {
  * within 3% of it, the shown total is charged, so an exchange-rate refresh between loading the page and paying can't
  * change the price under the buyer (or make Stripe refuse a total that doesn't match the form).
  */
-export async function quoteFor(env: Env, request: Request, opts: { upgrade: boolean; code?: string | null; want?: { currency?: unknown; total?: unknown } }, waitUntil?: (p: Promise<unknown>) => void): Promise<LocalQuote> {
+export async function quoteFor(env: Env, request: Request, opts: Items & { want?: { currency?: unknown; total?: unknown } }, waitUntil?: (p: Promise<unknown>) => void): Promise<LocalQuote> {
   const q = await quote(env, opts);
   const usd: LocalQuote = { ...q, usdTotal: q.total };
   if (q.currency.toLowerCase() !== "usd") return usd;
