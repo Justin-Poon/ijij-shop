@@ -11,6 +11,8 @@ export interface Env {
   /** Eat, shop, do (the second guide). Sold only while EAT_LIVE is "1"; ?preview=eat shows it before then, without selling it. */
   EAT_LIVE?: string;
   EAT_KEY?: string;
+  /** The bundle page (/bundle). Hidden until this is "1" too: Eat, shop, do goes on sale first, as the add-on at checkout (Justin, 1 Jan). */
+  BUNDLE_LIVE?: string;
   /** Prices in US cents: added to an order with the main guide, and on its own. */
   EAT_PRICE_ADDON?: string;
   EAT_PRICE_ALONE?: string;

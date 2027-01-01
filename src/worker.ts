@@ -79,8 +79,9 @@ export default {
       return handler({ request: req, env, params, waitUntil: (p: Promise<unknown>) => ctx.waitUntil(p) });
     }
     if (pathname === "/both-guides") return Response.redirect(url.origin + "/bundle" + url.search, 302); // its name for a day
-    // The Eat, shop, do page and the joint listing stay private until it's on sale (EAT_LIVE), except for the preview link.
-    if (/^\/(eat-shop-do|bundle)(\.html)?\/?$/.test(pathname) && !eatLive(env) && url.searchParams.get("preview") !== "eat") {
+    // The Eat, shop, do page stays private until it's on sale (EAT_LIVE), and the bundle page until BUNDLE_LIVE too, except for the preview link.
+    const hidden = /^\/(eat-shop-do|bundle)(\.html)?\/?$/.exec(pathname)?.[1];
+    if (hidden && !(eatLive(env) && (hidden !== "bundle" || env.BUNDLE_LIVE === "1")) && url.searchParams.get("preview") !== "eat") {
       return Response.redirect(url.origin + "/", 302);
     }
     if (allow.length) return new Response("Method not allowed", { status: 405, headers: { Allow: allow.join(", ") } });

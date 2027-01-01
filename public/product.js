@@ -328,6 +328,7 @@
     document.querySelectorAll("[data-eat-save]").forEach((el) => { if (e.save) el.textContent = `Save ${e.save.display}`; else el.hidden = true; });
     if (bothPage) return mountPicks(cfg);
     if (eatPage) {
+      if (preview) $("main-link").href = "/?preview=eat";
       document.querySelectorAll('input[name="pick"]').forEach((r) => r.addEventListener("change", () => {
         if (state.busy || !r.checked) return;
         state.guide = r.value === "both";

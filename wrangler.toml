@@ -26,6 +26,8 @@ GUIDE_KEY = "japan-the-complete-guide.pdf"
 # Eat, shop, do (the second guide). EAT_LIVE "0" = hidden from customers (preview: /?preview=eat and /eat-shop-do?preview=eat,
 # where nothing can be bought); "1" = on sale. Prices are in US cents: added to the main guide, and on its own.
 EAT_LIVE = "0"
+# The bundle page (/bundle) has its own switch and stays hidden when Eat, shop, do goes on sale (Justin, 1 Jan: it still needs work).
+BUNDLE_LIVE = "0"
 EAT_KEY = "eat-shop-do.pdf"
 EAT_PRICE_ADDON = "900"
 EAT_PRICE_ALONE = "1500"
