@@ -10,7 +10,7 @@
   // ?v=a / ?v=b / ?v=c forces a version. The version is sent with the page view and the checkout,
   // so the shop admin can compare which one sells better.
   // The same script runs the Eat, shop, do page (/eat-shop-do), which isn't part of the test.
-  const bothPage = document.body.dataset.product === "both"; // the joint listing (/both-guides)
+  const bothPage = document.body.dataset.product === "both"; // the joint listing (/bundle)
   const eatPage = bothPage || document.body.dataset.product === "eat";
   // ?preview=eat shows Eat, shop, do before it's on sale. Nothing can be bought in a preview and it isn't counted in the stats.
   const preview = new URLSearchParams(location.search).get("preview") === "eat";
@@ -273,7 +273,7 @@
   function mountPicks(cfg) {
     const e = cfg.eat, radios = [...document.querySelectorAll('input[name="pick"]')];
     const PICKS = {
-      both: { price: e.both.display, name: "Both guides + 14-day planner", go: "Get both guides", title: "My Japan guides + 14-day planner" },
+      both: { price: e.both.display, name: "The bundle: both guides + 14-day planner", go: "Get the bundle", title: "My Japan bundle: 2 guides + 14-day planner" },
       guide: { price: cfg.bundle.display, name: "Main guide + 14-day planner", go: "Get the main guide", title: "My main Japan guide + 14-day planner", tab: "guide" },
       eat: { price: e.alone.display, name: "Eat, shop, do", go: "Get Eat, shop, do", title: "Eat, shop, do: my guide to where to go", tab: "eat" },
     };

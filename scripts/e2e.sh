@@ -240,7 +240,7 @@ AFTER=$(curl -sf -H "Authorization: Bearer $ADMIN" "$SITE/api/admin/stats")
 # Eat, shop, do: with the main guide, on its own, and links for both when they were bought separately
 H=$(curl -sf "$SITE/eat-shop-do"); [[ "$H" == *'data-product="eat"'* && "$H" == *"payment-element"* ]] && pass "eat: its page loads" || fail "eat page"
 [[ "$(field "$C" eat.addOn.amount)" == 900 && "$(field "$C" eat.alone.amount)" == 1500 && "$(field "$C" eat.both.amount)" == 4800 && "$(field "$C" eat.save.amount)" == 600 && "$(field "$C" eat.apart.amount)" == 5400 ]] && pass "eat: prices in config" || fail "eat config: $C"
-H=$(curl -sf "$SITE/both-guides"); [[ "$H" == *'data-product="both"'* && "$H" == *"payment-element"* ]] && pass "eat: the joint listing loads" || fail "both-guides page"
+H=$(curl -sf "$SITE/bundle"); [[ "$H" == *'data-product="both"'* && "$H" == *"payment-element"* ]] && pass "eat: the bundle page loads" || fail "bundle page"
 Q=$(post /api/quote '{"eat":true}');                       [[ "$(field "$Q" total)" == 4800 ]] && pass "eat: added to the guide = 4800" || fail "eat quote $Q"
 Q=$(post /api/quote '{"eat":true,"guide":false,"upgrade":true}'); [[ "$(field "$Q" total)" == 1500 ]] && pass "eat: alone = 1500, never with a planner" || fail "eat alone quote $Q"
 Q=$(post /api/quote '{"guide":false}');                    [[ "$(field "$Q" total)" == 3900 ]] && pass "eat: an order can't be empty" || fail "empty quote $Q"
