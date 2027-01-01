@@ -211,6 +211,20 @@
       <p class="digital"><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>Digital download: a 92-page PDF guide plus Canva template links.</p>
     </div>
 
+    <!-- How the two guides differ (Justin, 2 Jan). Same words on both pages. 400+ = the 428 different places with a map link in Eat, shop, do. -->
+    <section class="compare" id="compare" hidden aria-labelledby="compare-title">
+      <h2 id="compare-title">Which guide is which?</h2>
+      <div class="compare-two">
+        <div class="on"><img src="/cover.webp" width="900" height="1273" alt="" loading="lazy">
+          <b>The Essential Japan Guide</b><em>What to know before you go</em>
+          <p>What to book, money, trains, where to stay and etiquette, plus a 14-day plan to follow.</p><small class="here">This page</small></div>
+        <div><img src="/eat/cover.webp?v=2" width="900" height="1273" alt="" loading="lazy">
+          <b>Eat, shop, do</b><em>Where to go once you're there</em>
+          <p>400+ places to eat, shop and explore in 28 areas, with maps and what to buy.</p><button type="button" id="eat-compare">What's inside?</button></div>
+      </div>
+      <p class="compare-note">Still working out how Japan works? Start with the Essential Japan Guide. Got the basics and want ideas to fill your days? That's Eat, shop, do.</p>
+    </section>
+
     <!-- Reviews: filled from /reviews.json. Hidden until there's at least one. -->
     <section class="reviews" id="reviews" hidden>
       <hr>
@@ -235,7 +249,7 @@
         <button type="button" class="addon-pic" id="eat-thumb" aria-label="See what's inside Eat, shop, do"><img src="/eat/thumb.webp?v=2" width="200" height="283" alt="" loading="lazy"></button>
         <div class="addon-txt">
           <strong>Add Eat, shop, do</strong>
-          <span>My guide to what to eat, buy and do in 28 areas, with maps.</span>
+          <span>400+ places to eat, shop and explore in Japan, with maps.</span>
           <span class="addon-price"><b data-price="eat-addon"></b> <small>(<span data-price="eat-alone"></span> on its own)</small></span>
           <button type="button" class="addon-more" id="eat-more">What's inside?</button>
         </div>
@@ -421,7 +435,7 @@
   <button class="tenoff-x" type="button" id="eat-pop-x" aria-label="Close">×</button>
   <div class="eat-pop-in">
     <h2 id="eat-pop-title">Eat, shop, do</h2>
-    <p>My main guide gets you to Japan with everything sorted. This one's for once you're there and wondering where to go next.</p>
+    <p>The Essential Japan Guide is what to know before you go. This one is where to go once you're there: <b>400+ places</b> to eat, shop and explore.</p>
     <div class="peek" tabindex="0" aria-label="Pages from the guide">
       <img src="/eat/page-19.webp?v=2" width="868" height="1228" alt="A page on which Japanese kitchen knife to buy" loading="lazy">
       <img src="/eat/page-36.webp?v=2" width="868" height="1228" alt="A map of Asakusa with a suggested walk" loading="lazy">

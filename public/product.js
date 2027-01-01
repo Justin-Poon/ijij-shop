@@ -342,12 +342,14 @@
     const card = $("eat-card"), pop = $("eat-pop");
     card.dataset.price = e.addOn.display;
     card.hidden = false;
+    $("compare").hidden = false;
     const page = `/eat-shop-do?from=guide${preview ? "&preview=eat" : ""}`;
     $("eat-page-link").href = page;
     $("eat-add").addEventListener("click", () => setEat(!state.eat));
     const open = () => { step("eat-info"); if (pop.showModal) pop.showModal(); else location.href = page; };
     $("eat-more").addEventListener("click", open);
     $("eat-thumb").addEventListener("click", open);
+    $("eat-compare").addEventListener("click", open);
     $("eat-pop-x").addEventListener("click", () => pop.close());
     pop.addEventListener("click", (ev) => { if (ev.target === pop) pop.close(); });
     $("eat-pop-add").addEventListener("click", () => { setEat(true); pop.close(); });
