@@ -274,7 +274,7 @@
     const e = cfg.eat, radios = [...document.querySelectorAll('input[name="pick"]')];
     const PICKS = {
       both: { price: e.both.display, name: "The bundle: both guides + 14-day planner", go: "Get the bundle", title: "My Japan bundle: 2 guides + 14-day planner" },
-      guide: { price: cfg.bundle.display, name: "Main guide + 14-day planner", go: "Get the main guide", title: "My main Japan guide + 14-day planner", tab: "guide" },
+      guide: { price: cfg.bundle.display, name: "The Essential Japan Guide + 14-day planner", go: "Get the Essential Japan Guide", title: "The Essential Japan Guide + 14-day planner", tab: "guide" },
       eat: { price: e.alone.display, name: "Eat, shop, do", go: "Get Eat, shop, do", title: "Eat, shop, do: my guide to where to go", tab: "eat" },
     };
     const show = (v) => {
