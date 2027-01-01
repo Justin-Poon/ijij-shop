@@ -165,7 +165,7 @@ The end-to-end run covers:
 - **Switch:** `EAT_LIVE` in `wrangler.toml`. `"0"` hides it from customers; `/?preview=eat` and `/eat-shop-do?preview=eat` still show it, but the server refuses to sell it. `"1"` puts it on sale.
 - **Before switching it on:** upload the PDF to the `ijij-shop-files` bucket as `eat-shop-do.pdf` (`EAT_KEY`).
 - **Prices:** `EAT_PRICE_ADDON` (added to the main guide) and `EAT_PRICE_ALONE`, in US cents. These are plain settings, not Stripe prices.
-- **Where it shows:** a card with a pop-up in the main checkout, and its own page at `/eat-shop-do` (same `product.js`, told apart by `data-product`), and the joint listing at `/both-guides` (both guides + 14-day planner, always the add-on price).
+- **Where it shows:** a card with a pop-up in the main checkout, and its own page at `/eat-shop-do` (same `product.js`, told apart by `data-product`), and the joint listing at `/both-guides` (both guides to start with, or either one; `?pick=guide` / `?pick=eat` start on that one).
 - **Orders:** `has_guide` and `has_eat` say what was bought. Each guide has its own download link.
 
 ## Notes

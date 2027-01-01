@@ -55,6 +55,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
     const cur = base.currency, price = (amount: number) => ({ amount, display: formatMoney(amount, cur) });
     const eat = eatAmounts && eatAmounts.addOn > 0 && eatAmounts.alone > 0 ? {
       live, addOn: price(eatAmounts.addOn), alone: price(eatAmounts.alone), both: price(base.bundle.amount + eatAmounts.addOn),
+      apart: price(base.bundle.amount + eatAmounts.alone), // bought one at a time
       save: eatAmounts.alone > eatAmounts.addOn ? price(eatAmounts.alone - eatAmounts.addOn) : null,
     } : null;
     return json({ ...base, eat, country, local }, 200, { "Cache-Control": "private, max-age=300" });

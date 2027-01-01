@@ -29,39 +29,100 @@
   </aside>
 
   <main class="product">
-    <div class="cover-wrap duo"><img class="cover-img" src="/cover.webp" width="900" height="1273" alt="The cover of my main Japan guide, 2027 edition"><img class="cover-img" src="/eat/cover.webp" width="900" height="1273" alt="The cover of Eat, shop, do"></div>
+    <div class="cover-wrap duo"><img class="cover-img" id="cover-guide" src="/cover.webp" width="900" height="1273" alt="The cover of my main Japan guide, 2027 edition"><img class="cover-img" id="cover-eat" src="/eat/cover.webp" width="900" height="1273" alt="The cover of Eat, shop, do"></div>
 
-    <h1 class="title">Both my Japan guides + 14-day planner</h1>
-    <p class="price"><span data-price="eat-both">&nbsp;</span> <small class="save" data-eat-save></small></p>
-    <p class="muted" style="margin:2px 0 0">Both guides and the planner, for less than buying them separately.</p>
-    <a class="btn jump" href="#checkout">Get both guides</a>
+    <h1 class="title" id="pick-title">My Japan guides + 14-day planner</h1>
+    <p class="price"><span id="pick-price">&nbsp;</span> <s class="was" id="pick-was"></s> <small class="save" id="pick-save"></small></p>
+
+    <!-- Both is picked to start with (Justin, 1 Jan). The price, covers, tabs and checkout all follow the pick. -->
+    <fieldset class="picks" id="picks">
+      <legend>What would you like?</legend>
+      <label class="pick"><input type="radio" name="pick" value="both" checked><span><b>Both guides + 14-day planner</b>The whole trip, sorted</span><b><span data-price="eat-both"></span><small data-eat-save></small></b></label>
+      <label class="pick"><input type="radio" name="pick" value="guide"><span><b>Main guide + 14-day planner</b>What to book, money, trains, where to stay</span><b data-price="bundle"></b></label>
+      <label class="pick"><input type="radio" name="pick" value="eat"><span><b>Eat, shop, do</b>Where to eat, what to buy, what to do</span><b data-price="eat-alone"></b></label>
+    </fieldset>
+    <a class="btn jump" href="#checkout" id="pick-go">Get both guides</a>
 
     <hr>
 
     <div class="desc">
-      <p>One guide gets you to Japan with everything sorted. The other tells you where to go once you're there. The planner puts it all in order, day by day.</p>
+      <h2 class="in-title">Have a look inside each one</h2>
+      <div class="tabs" role="tablist" aria-label="What's in each one">
+        <button type="button" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="true">Main guide</button>
+        <button type="button" role="tab" id="tab-eat" aria-controls="panel-eat" aria-selected="false" tabindex="-1">Eat, shop, do</button>
+        <button type="button" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">Planner</button>
+      </div>
 
-      <h2>1. My main Japan guide</h2>
-      <p>92 pages on how to do Japan: what to book and when, money, trains, where to stay, and the mistakes people make.</p>
+      <div role="tabpanel" id="panel-guide" aria-labelledby="tab-guide">
+      <p><strong>How to do Japan.</strong> 92 pages (PDF) of the practical stuff, from getting your eSIM sorted before you land to what to do in a hot spring. Like I'd tell it to a friend.</p>
+      <div class="peek" tabindex="0" aria-label="Real pages from my main Japan guide">
+        <figure><img src="/inside/page-17.webp" width="868" height="1228" alt="What to book before you go, and when" loading="lazy"><figcaption>What to book before you go, and when</figcaption></figure>
+        <figure><img src="/inside/page-38.webp" width="868" height="1228" alt="IC cards, explained from scratch" loading="lazy"><figcaption>IC cards, explained from scratch</figcaption></figure>
+        <figure><img src="/inside/page-62.webp" width="868" height="1228" alt="Eating like a local: how ordering works" loading="lazy"><figcaption>Eating like a local: how ordering works</figcaption></figure>
+        <figure><img src="/inside/page-55.webp" width="868" height="1228" alt="Onsen and tattoos: how to bathe like a local" loading="lazy"><figcaption>Onsen and tattoos: how to bathe like a local</figcaption></figure>
+        <figure><img src="/inside/page-70.webp" width="868" height="1228" alt="Tokyo, neighbourhood by neighbourhood" loading="lazy"><figcaption>Tokyo, neighbourhood by neighbourhood</figcaption></figure>
+        <figure><img src="/inside/page-2.webp" width="868" height="1228" alt="Everything that's in it" loading="lazy"><figcaption>Everything that's in it</figcaption></figure>
+      </div>
+      <p class="tap">Tap a page to read it.</p>
+      <h3>What's in it</h3>
+      <ul class="inside">
+        <li><span class="ic" style="--i:url(/icons/airplane-tilt.svg)"></span>Before you go: entry, timing and what to book ahead</li>
+        <li><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>eSIMs, and the apps I actually use</li>
+        <li><span class="ic" style="--i:url(/icons/backpack.svg)"></span>Packing list, plus travelling in summer</li>
+        <li><span class="ic" style="--i:url(/icons/currency-jpy.svg)"></span>Cash, cards, IC cards and tax-free shopping</li>
+        <li><span class="ic" style="--i:url(/icons/train.svg)"></span>Trains, arriving, luggage forwarding and taxis</li>
+        <li><span class="ic" style="--i:url(/icons/bed.svg)"></span>Where to stay, and beating jetlag</li>
+        <li><span class="ic" style="--i:url(/icons/bathtub.svg)"></span>Onsen, ryokan and everyday etiquette</li>
+        <li><span class="ic" style="--i:url(/icons/bowl-food.svg)"></span>Eating like a local, konbini picks, dietary needs</li>
+        <li><span class="ic" style="--i:url(/icons/map-trifold.svg)"></span>Tokyo, Hakone and Fuji, Kyoto, Osaka, Nara, Kamakura and beyond</li>
+        <li><span class="ic" style="--i:url(/icons/translate.svg)"></span>Phrases worth knowing</li>
+        <li><span class="ic" style="--i:url(/icons/shield-check.svg)"></span>Common mistakes, staying safe and how to split your days</li>
+      </ul>
+      </div>
 
-      <h2>2. Eat, shop, do</h2>
-      <p>134 pages on where to eat, what to buy and what to do in 28 areas, with maps and walks.</p>
-      <div class="peek" tabindex="0" aria-label="Real pages from Eat, shop, do">
+      <div role="tabpanel" id="panel-eat" aria-labelledby="tab-eat" hidden>
+      <p><strong>Where to go once you're there.</strong> 134 pages (PDF) on eating, shopping and exploring in 28 areas, with maps and walks.</p>
+      <div class="peek" tabindex="0" aria-label="Real pages from the guide">
         <figure><img src="/eat/page-19.webp" width="868" height="1228" alt="Five Japanese kitchen knives and what each is for" loading="lazy"><figcaption>Which knife to buy, and where to try one first</figcaption></figure>
         <figure><img src="/eat/page-36.webp" width="868" height="1228" alt="A map of Asakusa with a suggested walk" loading="lazy"><figcaption>Asakusa, with the stops in walking order</figcaption></figure>
         <figure><img src="/eat/page-11.webp" width="868" height="1228" alt="Japanese shops on a graph from cheap to expensive" loading="lazy"><figcaption>Daiso, MUJI, Loft and more on one graph</figcaption></figure>
         <figure><img src="/eat/page-6.webp" width="868" height="1228" alt="Overhyped places beside better ones" loading="lazy"><figcaption>What's overhyped, and what I'd do instead</figcaption></figure>
+        <figure><img src="/eat/page-28.webp" width="868" height="1228" alt="A chart that helps you decide what to eat" loading="lazy"><figcaption>For when everyone's hungry and nobody can decide</figcaption></figure>
+        <figure><img src="/eat/page-8.webp" width="868" height="1228" alt="Tokyo's areas on a graph from calm to busy" loading="lazy"><figcaption>Which bit of Tokyo is you?</figcaption></figure>
+        <figure><img src="/eat/page-59.webp" width="868" height="1228" alt="The first page on Harajuku and Omotesando" loading="lazy"><figcaption>How every area starts: what to come for, and when to skip it</figcaption></figure>
+      </div>
+      <p class="tap">Tap a page to read it.</p>
+      <h3>How it helps</h3>
+      <ul class="eat-points">
+        <li><b>You'll pick areas you like.</b> All 28 are rated for food, shops, sights, calm and nights out, so you can skip the ones that aren't you.</li>
+        <li><b>You'll know what to buy.</b> Clothes, denim, glasses, beauty, knives, bowls, stationery, matcha: what to look for, and which shop to go to.</li>
+        <li><b>You'll eat well.</b> Ramen, sushi, skewers and department store food halls, explained before you're standing at the counter.</li>
+        <li><b>You won't zig-zag.</b> The maps put the stops in walking order, and more than 400 links open straight in Google Maps.</li>
+        <li><b>You'll skip the overhyped stuff.</b> Every area has something to skip, and what I'd do instead.</li>
+      </ul>
+      <h3>The areas</h3>
+      <p class="areas"><b>Tokyo (17):</b> Asakusa and Skytree, Kappabashi and Kuramae, Ueno and Yanaka, Akihabara, Tokyo Station and Jimbocho, Ginza and Tsukiji, Shibuya, Harajuku and Omotesando, Shinjuku, Shimokitazawa and Setagaya, Nakameguro and Daikanyama, Roppongi and Tokyo Tower, Ikebukuro and Harry Potter, Nakano and Koenji, Kichijoji, Kagurazaka and Kiyosumi, Tokyo Bay and day trips</p>
+      <p class="areas"><b>Kyoto (5):</b> Arashiyama, Gion and Higashiyama, Downtown, Northern Kyoto, Fushimi and Uji</p>
+      <p class="areas"><b>Osaka (4):</b> Namba, Shinsaibashi and Horie, Shinsekai and Tennoji, Umeda and the castle, Osaka Bay and further out</p>
+      <p class="areas"><b>Plus</b> Hakone and Nara</p>
       </div>
 
-      <h2>3. My 14-day planner</h2>
-      <p>A full two weeks, mapped out day by day. Follow it as it is, or change it to suit your trip in Canva (a free account is fine).</p>
-      <p class="digital"><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>Digital download: two PDFs and a Canva planner link.</p>
+      <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" hidden>
+      <p><strong>Two weeks, planned day by day.</strong> Where to go, what to do and where to eat. It comes with my main guide.</p>
+      <img class="plan-pic" src="/gallery/02-planner.webp" alt="My 14-day trip, all planned for you: pages from the planner" loading="lazy">
+      <ul class="eat-points">
+        <li><b>Follow it as it is,</b> or swap things around to suit your trip.</li>
+        <li><b>It opens in Canva.</b> A free account is all you need. You get your own copy to change however you like.</li>
+      </ul>
+      </div>
+      <p class="digital"><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>Everything's a digital download, in your inbox the moment you pay.</p>
     </div>
 
     <hr>
 
     <form class="checkout" id="checkout" novalidate>
       <h2>Grab your copy</h2>
+      <p class="your-pick"><span id="pick-name">Both guides + 14-day planner</span> <a href="#picks">Change</a></p>
 
       <input class="field" id="name" name="name" autocomplete="name" placeholder="Enter your name" required>
       <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required>
@@ -106,9 +167,9 @@
       <details><summary>Do the two guides repeat each other?</summary>
         <p>No, I kept them separate on purpose. The main one is how to do Japan, and Eat, shop, do is where to go once you're there.</p></details>
       <details><summary>Can I get just one of them?</summary>
-        <p>Yes. Here's <a href="/">my main guide and the 14-day planner</a>, and here's <a href="/eat-shop-do" id="eat-only">Eat, shop, do</a>.</p></details>
+        <p>Yes, just pick the one you want <a href="#picks">at the top</a>. Getting both is cheaper than buying them one at a time.</p></details>
       <details><summary>How do I get them?</summary>
-        <p>The moment you pay, both guides and the planner land in your inbox as links. They're on the thank-you page too, in case your inbox is being slow.</p></details>
+        <p>The moment you pay, everything you bought lands in your inbox as links. They're on the thank-you page too, in case your inbox is being slow.</p></details>
       <details><summary>Can I read them on my phone?</summary>
         <p>Yes. The guides are PDFs, so they open on any phone, tablet or computer, and the planner opens in the Canva app.</p></details>
       <details><summary>Are they up to date?</summary>
@@ -118,6 +179,9 @@
     </section>
   </main>
 </div>
+
+<!-- A page from the guide, big enough to read. -->
+<dialog class="zoom" id="zoom" aria-label="A page from the guide"><button class="tenoff-x" type="button" id="zoom-x" aria-label="Close">×</button><div><img id="zoom-img" alt=""></div></dialog>
 
 <footer>
   <nav><a href="/policies#contact">Contact</a><a href="/policies#refunds">Refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></nav>

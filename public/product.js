@@ -233,7 +233,7 @@
     $("total").textContent = q.totalDisplay;
     // With two things in the order, list them above the total.
     const items = [["line-guide", "sum-guide", q.bundle, q.bundleDisplay], ["line-eat", "sum-eat", q.eat, q.eatDisplay], ["line-upgrade", "sum-upgrade", q.upgrade, q.upgradeDisplay]];
-    const many = items.filter((i) => i[2] > 0).length > 1;
+    const many = bothPage || items.filter((i) => i[2] > 0).length > 1;
     for (const [line, sum, amount, text] of items) if ($(line)) { $(line).hidden = !(many && amount > 0); $(sum).textContent = text; }
     $("line-discount").hidden = !q.discount;
     $("discount").textContent = q.discount ? `-${q.discountDisplay}` : "";
@@ -264,12 +264,69 @@
     if (on) step("eat-add");
     refreshQuote().catch(() => { state.eat = !on; show(); payError("That didn't work. Please try again."); });
   }
+  // The joint listing: both guides to start with, or just one. ?pick=guide or ?pick=eat starts on that one.
+  const showTab = (name) => ["guide", "eat", "plan"].forEach((n) => {
+    const on = n === name;
+    $(`tab-${n}`).setAttribute("aria-selected", String(on)); $(`tab-${n}`).tabIndex = on ? 0 : -1;
+    $(`panel-${n}`).hidden = !on;
+  });
+  function mountPicks(cfg) {
+    const e = cfg.eat, radios = [...document.querySelectorAll('input[name="pick"]')];
+    const PICKS = {
+      both: { price: e.both.display, name: "Both guides + 14-day planner", go: "Get both guides", title: "My Japan guides + 14-day planner" },
+      guide: { price: cfg.bundle.display, name: "Main guide + 14-day planner", go: "Get the main guide", title: "My main Japan guide + 14-day planner", tab: "guide" },
+      eat: { price: e.alone.display, name: "Eat, shop, do", go: "Get Eat, shop, do", title: "Eat, shop, do: my guide to where to go", tab: "eat" },
+    };
+    const show = (v) => {
+      const p = PICKS[v];
+      radios.forEach((r) => (r.checked = r.value === v));
+      state.eat = v !== "guide"; state.guide = v !== "eat";
+      $("pick-price").textContent = p.price;
+      $("pick-was").textContent = v === "both" && e.save ? e.apart.display : "";
+      $("pick-save").textContent = v === "both" && e.save ? `Save ${e.save.display}` : "";
+      $("pick-title").textContent = p.title;
+      $("pick-name").textContent = p.name; $("pick-go").textContent = p.go;
+      $("cover-guide").hidden = !state.guide; $("cover-eat").hidden = !state.eat;
+      if (p.tab) showTab(p.tab);
+    };
+    const want = new URLSearchParams(location.search).get("pick");
+    show(PICKS[want] ? want : "both");
+    const now = () => (state.eat ? (state.guide ? "both" : "eat") : "guide");
+    radios.forEach((r) => r.addEventListener("change", () => {
+      if (!r.checked) return;
+      const before = now();
+      if (state.busy) return show(before);
+      show(r.value);
+      refreshQuote().catch(() => { show(before); payError("That didn't work. Please try again."); });
+    }));
+  }
+  if (bothPage) {
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => showTab(t.id.slice(4)));
+      t.addEventListener("keydown", (ev) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        showTab(next.id.slice(4)); next.focus();
+      });
+    });
+    const zoom = $("zoom");
+    document.querySelectorAll(".peek img").forEach((img) => {
+      const open = () => { $("zoom-img").src = img.src; $("zoom-img").alt = img.alt; zoom.showModal?.(); };
+      img.tabIndex = 0; img.setAttribute("role", "button");
+      img.addEventListener("click", open);
+      img.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    });
+    $("zoom-x").addEventListener("click", () => zoom.close());
+    zoom.addEventListener("click", (ev) => { if (ev.target === zoom) zoom.close(); });
+  }
   function mountEat(cfg) {
     const e = cfg.eat;
     if (!e) return;
     setPrice("eat-addon", e.addOn.display); setPrice("eat-alone", e.alone.display); setPrice("eat-both", e.both.display);
     document.querySelectorAll("[data-eat-save]").forEach((el) => { if (e.save) el.textContent = `Save ${e.save.display}`; else el.hidden = true; });
-    if (bothPage) { if (preview) $("eat-only").href += "?preview=eat"; return; }
+    if (bothPage) return mountPicks(cfg);
     if (eatPage) {
       document.querySelectorAll('input[name="pick"]').forEach((r) => r.addEventListener("change", () => {
         if (state.busy || !r.checked) return;
