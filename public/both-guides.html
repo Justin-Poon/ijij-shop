@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Both my Japan guides + 14-day planner | itsjustinjapan</title>
+<meta name="description" content="How to do Japan, where to eat, shop and explore, and a 14-day plan to follow. By itsjustinjapan.">
+<meta property="og:title" content="Both my Japan guides + 14-day planner">
+<meta property="og:description" content="How to do Japan, where to eat, shop and explore, and a 14-day plan to follow.">
+<meta property="og:image" content="https://shop.itsjustinjapan.com/eat/og.jpg">
+<meta property="og:url" content="https://shop.itsjustinjapan.com/both-guides">
+<link rel="canonical" href="https://shop.itsjustinjapan.com/both-guides">
+<link rel="icon" href="/brand/profile.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://js.stripe.com/v3/" defer></script>
+</head>
+<!-- The joint listing (1 Jan): both guides and the planner in one order. Runs on product.js like the other pages. -->
+<body data-product="both">
+<div class="store">
+  <aside class="creator">
+    <a href="/"><img class="avatar" src="/brand/profile.svg" alt="itsjustinjapan shop"></a>
+    <div>
+      <p class="creator-name">itsjustinjapan</p>
+      <p class="creator-bio">Your Japan travel guide</p>
+    </div>
+  </aside>
+
+  <main class="product">
+    <div class="cover-wrap duo"><img class="cover-img" src="/cover.webp" width="900" height="1273" alt="The cover of my main Japan guide, 2027 edition"><img class="cover-img" src="/eat/cover.webp" width="900" height="1273" alt="The cover of Eat, shop, do"></div>
+
+    <h1 class="title">Both my Japan guides + 14-day planner</h1>
+    <p class="price"><span data-price="eat-both">&nbsp;</span> <small class="save" data-eat-save></small></p>
+    <p class="muted" style="margin:2px 0 0">Both guides and the planner, for less than buying them separately.</p>
+    <a class="btn jump" href="#checkout">Get both guides</a>
+
+    <hr>
+
+    <div class="desc">
+      <p>One guide gets you to Japan with everything sorted. The other tells you where to go once you're there. The planner puts it all in order, day by day.</p>
+
+      <h2>1. My main Japan guide</h2>
+      <p>92 pages on how to do Japan: what to book and when, money, trains, where to stay, and the mistakes people make.</p>
+
+      <h2>2. Eat, shop, do</h2>
+      <p>134 pages on where to eat, what to buy and what to do in 28 areas, with maps and walks.</p>
+      <div class="peek" tabindex="0" aria-label="Real pages from Eat, shop, do">
+        <figure><img src="/eat/page-19.webp" width="868" height="1228" alt="Five Japanese kitchen knives and what each is for" loading="lazy"><figcaption>Which knife to buy, and where to try one first</figcaption></figure>
+        <figure><img src="/eat/page-36.webp" width="868" height="1228" alt="A map of Asakusa with a suggested walk" loading="lazy"><figcaption>Asakusa, with the stops in walking order</figcaption></figure>
+        <figure><img src="/eat/page-11.webp" width="868" height="1228" alt="Japanese shops on a graph from cheap to expensive" loading="lazy"><figcaption>Daiso, MUJI, Loft and more on one graph</figcaption></figure>
+        <figure><img src="/eat/page-6.webp" width="868" height="1228" alt="Overhyped places beside better ones" loading="lazy"><figcaption>What's overhyped, and what I'd do instead</figcaption></figure>
+      </div>
+
+      <h2>3. My 14-day planner</h2>
+      <p>A full two weeks, mapped out day by day. Follow it as it is, or change it to suit your trip in Canva (a free account is fine).</p>
+      <p class="digital"><span class="ic" style="--i:url(/icons/device-mobile.svg)"></span>Digital download: two PDFs and a Canva planner link.</p>
+    </div>
+
+    <hr>
+
+    <form class="checkout" id="checkout" novalidate>
+      <h2>Grab your copy</h2>
+
+      <input class="field" id="name" name="name" autocomplete="name" placeholder="Enter your name" required>
+      <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required>
+      <label class="consent"><input type="checkbox" id="marketing"> Email me about your other guides and offers</label>
+
+      <label class="label" for="code">Discount code</label>
+      <div class="code-row">
+        <input class="field" id="code" placeholder="Enter promo code here" autocapitalize="characters" autocomplete="off">
+        <button type="button" id="apply">Apply</button>
+      </div>
+      <p class="code-msg" id="code-msg" aria-live="polite"></p>
+
+      <div class="lines">
+        <div class="line" id="line-guide" hidden><span>Japan guide + 14-day planner</span><span class="dots"></span><span id="sum-guide"></span></div>
+        <div class="line" id="line-eat" hidden><span>Eat, shop, do</span><span class="dots"></span><span id="sum-eat"></span></div>
+        <div class="line" id="line-upgrade" hidden><span>21-day planner</span><span class="dots"></span><span id="sum-upgrade"></span></div>
+        <div class="line" id="line-discount" hidden><span>Discount</span><span class="dots"></span><span id="discount"></span></div>
+        <div class="line total"><span>Total:</span><span class="dots"></span><span id="total">&nbsp;</span></div>
+      </div>
+
+      <div id="payment-element" class="payment"></div>
+      <p class="pay-error" id="pay-error" role="alert"></p>
+      <div id="turnstile" class="turnstile"></div>
+
+      <button class="purchase" id="purchase" type="submit" disabled>Purchase</button>
+      <p class="secure"><span class="ic" style="--i:url(/icons/lock.svg)"></span>Secure payment with Stripe</p>
+      <noscript><p class="pay-error">Please turn on JavaScript to check out.</p></noscript>
+    </form>
+
+    <hr>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Fair questions</h2>
+      <details><summary>How are these different from Lonely Planet?</summary>
+        <p>The big guidebooks try to cover everything for everyone. I wrote mine for the trip people want to take now:</p>
+        <ul>
+          <li><b>They're more modern.</b> The food, shops and areas people are excited about today, and I'll tell you what's overhyped.</li>
+          <li><b>They go deeper on shopping.</b> Clothes, denim, beauty, knives, stationery: which brands are worth knowing, and where to find them.</li>
+          <li><b>They don't waste your time.</b> The 14-day plan and the walks are built so you're not going back and forth all day.</li>
+          <li><b>They start with what people actually want.</b> I'm not an editor in an office. I spend a LOT of time on social media, seeing what people save, ask about and get stuck on when they plan Japan. That's what I wrote these around.</li>
+        </ul></details>
+      <details><summary>Do the two guides repeat each other?</summary>
+        <p>No, I kept them separate on purpose. The main one is how to do Japan, and Eat, shop, do is where to go once you're there.</p></details>
+      <details><summary>Can I get just one of them?</summary>
+        <p>Yes. Here's <a href="/">my main guide and the 14-day planner</a>, and here's <a href="/eat-shop-do" id="eat-only">Eat, shop, do</a>.</p></details>
+      <details><summary>How do I get them?</summary>
+        <p>The moment you pay, both guides and the planner land in your inbox as links. They're on the thank-you page too, in case your inbox is being slow.</p></details>
+      <details><summary>Can I read them on my phone?</summary>
+        <p>Yes. The guides are PDFs, so they open on any phone, tablet or computer, and the planner opens in the Canva app.</p></details>
+      <details><summary>Are they up to date?</summary>
+        <p>Both are 2027 editions, and I checked prices at the end of 2026. Things change, so have a quick look at Google Maps before you go.</p></details>
+      <details><summary>What if they're not for me?</summary>
+        <p>Read them for a week. If they don't make planning your trip easier, email <a href="mailto:hello@itsjustinjapan.com">hello@itsjustinjapan.com</a> within 7 days of buying and I'll refund you. The <a href="/policies#refunds">refund policy</a> has the details.</p></details>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <nav><a href="/policies#contact">Contact</a><a href="/policies#refunds">Refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></nav>
+  © itsjustinjapan
+</footer>
+
+<script src="/product.js" defer></script>
+</body>
+</html>

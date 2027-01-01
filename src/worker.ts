@@ -78,8 +78,8 @@ export default {
       const req = pathname.startsWith("/api/admin/") ? await withAdminCookie(request, env) : request;
       return handler({ request: req, env, params, waitUntil: (p: Promise<unknown>) => ctx.waitUntil(p) });
     }
-    // The Eat, shop, do page stays private until it's on sale (EAT_LIVE), except for the preview link.
-    if (/^\/eat-shop-do(\.html)?\/?$/.test(pathname) && !eatLive(env) && url.searchParams.get("preview") !== "eat") {
+    // The Eat, shop, do page and the joint listing stay private until it's on sale (EAT_LIVE), except for the preview link.
+    if (/^\/(eat-shop-do|both-guides)(\.html)?\/?$/.test(pathname) && !eatLive(env) && url.searchParams.get("preview") !== "eat") {
       return Response.redirect(url.origin + "/", 302);
     }
     if (allow.length) return new Response("Method not allowed", { status: 405, headers: { Allow: allow.join(", ") } });

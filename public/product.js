@@ -10,7 +10,8 @@
   // ?v=a / ?v=b / ?v=c forces a version. The version is sent with the page view and the checkout,
   // so the shop admin can compare which one sells better.
   // The same script runs the Eat, shop, do page (/eat-shop-do), which isn't part of the test.
-  const eatPage = document.body.dataset.product === "eat";
+  const bothPage = document.body.dataset.product === "both"; // the joint listing (/both-guides)
+  const eatPage = bothPage || document.body.dataset.product === "eat";
   // ?preview=eat shows Eat, shop, do before it's on sale. Nothing can be bought in a preview and it isn't counted in the stats.
   const preview = new URLSearchParams(location.search).get("preview") === "eat";
   const variant = (function () {
@@ -81,7 +82,7 @@
       $("g-prev").onclick = () => go(-1); $("g-next").onclick = () => go(1);
     }
   }
-  const state = { upgrade: false, eat: eatPage, guide: !eatPage, pending: null, quoteId: 0, code: "", total: null, currency: "usd", stripe: null, elements: null, busy: false, turnstile: "", turnstileId: null };
+  const state = { upgrade: false, eat: eatPage, guide: bothPage || !eatPage, pending: null, quoteId: 0, code: "", total: null, currency: "usd", stripe: null, elements: null, busy: false, turnstile: "", turnstileId: null };
 
   // ---- Attribution -------------------------------------------------------------------
   // Remember where this visitor first came from (TikTok, Instagram...) for 30 days, so a
@@ -109,7 +110,7 @@
     fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
       body: JSON.stringify({ event, source: attribution.source, campaign: attribution.campaign, visitor: attribution.visitor, variant }) }).catch(() => {});
   };
-  if (eatPage) step("eat-page");
+  if (eatPage && !bothPage) step("eat-page");
   if (!preview) fetch("/api/track", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -268,6 +269,7 @@
     if (!e) return;
     setPrice("eat-addon", e.addOn.display); setPrice("eat-alone", e.alone.display); setPrice("eat-both", e.both.display);
     document.querySelectorAll("[data-eat-save]").forEach((el) => { if (e.save) el.textContent = `Save ${e.save.display}`; else el.hidden = true; });
+    if (bothPage) { if (preview) $("eat-only").href += "?preview=eat"; return; }
     if (eatPage) {
       document.querySelectorAll('input[name="pick"]').forEach((r) => r.addEventListener("change", () => {
         if (state.busy || !r.checked) return;

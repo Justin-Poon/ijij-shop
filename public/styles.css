@@ -291,3 +291,11 @@ body.v-c .product > .express { display: none; }
 .pick span b { display: block; color: var(--ink); font-size: 1rem; }
 .pick > b { color: var(--maroon); font-size: 1.1rem; text-align: right; }
 .pick > b small { display: block; font-size: .78rem; font-weight: 600; color: var(--good); }
+
+/* The joint listing: both covers side by side. */
+.cover-wrap.duo { gap: 14px; }
+.duo .cover-img { width: min(44%, 250px); }
+.faq details ul { margin: 0 0 12px; padding-left: 20px; }
+.faq details li { margin-bottom: 8px; }
+.faq details li b { color: var(--ink); }
+.price .save { color: var(--good); font-size: .95rem; font-weight: 600; margin-left: 6px; }
